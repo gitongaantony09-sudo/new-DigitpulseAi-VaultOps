@@ -97,7 +97,7 @@ UI Watch/Force uses browser OTP buys (works for OAuth `ory_` tokens). Cron uses 
 
 ### If Vercel deploy failed before
 
-Hobby plans only allow **12 serverless functions**. This package keeps vault under that limit by using a single `/api/vault-ops` file. Sync / pull latest `main`, then redeploy. In Vercel project settings use **Framework Preset: Other**, leave Build Command and Output Directory **empty**.
+Hobby plans only allow **12 serverless functions**. This package keeps vault under that limit by using a single `/api/vault-ops` file. `package.json` pins Node **`26.x`** (required by current Vercel). Sync / pull latest `main`, then redeploy. In Vercel project settings use **Framework Preset: Other**, leave Build Command and Output Directory **empty**.
 
 ---
 

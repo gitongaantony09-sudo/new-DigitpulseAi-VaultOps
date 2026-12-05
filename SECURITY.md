@@ -8,7 +8,7 @@
 - **M-Pesa**: the amount is worked out on the server, the callback address is fixed (`SITE_URL`, default https://digitpulseai.site), the callback needs a secret, and every success is re-checked with Safaricom before approving.
 - **Input**: ids and keys are matched against strict patterns; text is stripped of control characters and angle brackets; the pages build HTML with escaping or DOM calls.
 - **Headers** (vercel.json): Content-Security-Policy (site and admin), X-Frame-Options DENY, nosniff, HSTS, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy. API answers are never cached.
-- **No third-party packages**, so nothing to patch in dependencies. Node 20 or newer.
+- **No third-party packages**, so nothing to patch in dependencies. Node 26.x (Vercel current).
 - README.md, ADMIN_SETUP.md and SECURITY.md are not published on the website (`.vercelignore`).
 
 ## What you must do yourself (I cannot do these from here)
