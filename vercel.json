@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "framework": null,
   "rewrites": [
     {
       "source": "/admin/chat",
@@ -12,6 +13,10 @@
     {
       "source": "/vault-ops/",
       "destination": "/vault-ops.html"
+    },
+    {
+      "source": "/api/vault-ops-watch",
+      "destination": "/api/vault-ops?watch=1"
     }
   ],
   "headers": [

@@ -14,8 +14,7 @@ It uses **your** Deriv App ID (`34YTKluYo8qh1xarJ4Ry1`) so markup commission goe
 | URL | Purpose |
 | --- | --- |
 | `/vault-ops/` | Vault Ops dashboard (balances, fast autotrade, daily clients/volume) |
-| `/api/vault-ops` | Vault admin API |
-| `/api/vault-ops-watch` | Watch / prepare buys (also cron-friendly) |
+| `/api/vault-ops` | Vault admin API + watch/buy prepare (one function — Vercel Hobby safe) |
 | `/api/vault-link` | After Deriv login, stores real-account tokens in **your** Upstash vault |
 
 Site `/admin` + `ADMIN_KEY` stay as they are for payments.
@@ -91,10 +90,14 @@ Upstash vars should already exist from Storage.
 In Vercel Cron or an external cron, hit every 1–2 minutes:
 
 ```text
-GET https://digitpulseai.site/api/vault-ops-watch?key=YOUR_VAULT_ADMIN_KEY
+GET https://digitpulseai.site/api/vault-ops?watch=1&key=YOUR_VAULT_ADMIN_KEY
 ```
 
 UI Watch/Force uses browser OTP buys (works for OAuth `ory_` tokens). Cron uses the server path (best with PAT tokens).
+
+### If Vercel deploy failed before
+
+Hobby plans only allow **12 serverless functions**. This package keeps vault under that limit by using a single `/api/vault-ops` file. Sync / pull latest `main`, then redeploy. In Vercel project settings use **Framework Preset: Other**, leave Build Command and Output Directory **empty**.
 
 ---
 

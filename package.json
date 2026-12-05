@@ -2,6 +2,8 @@
   "name": "digitpulseai",
   "private": true,
   "version": "1.0.0",
-  "description": "DigitpulseAi front end with a small payment-approval backend",
-  "engines": { "node": ">=20" }
+  "description": "DigitpulseAi front end with a small payment-approval backend and Vault Ops",
+  "engines": {
+    "node": "20.x"
+  }
 }

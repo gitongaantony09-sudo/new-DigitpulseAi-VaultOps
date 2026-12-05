@@ -488,9 +488,10 @@ th{color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;
     let lastMessage = '';
 
     for (let round = 0; round < maxRounds; round += 1) {
-      const prepared = await api('/api/vault-ops-watch', {
+      const prepared = await api('/api/vault-ops', {
         method: 'POST',
         body: JSON.stringify({
+          action: 'watch',
           force: true,
           clientBuy: true,
           ignoreIdle: true,
