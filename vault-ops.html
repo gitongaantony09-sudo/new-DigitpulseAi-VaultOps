@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>DigitpulseAi Vault Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+:root{--bg0:#0a0f14;--bg1:#121a22;--card:rgba(18,28,38,.94);--line:rgba(140,170,190,.18);--text:#e7eef5;--muted:#8a9aab;--accent:#3ecf8e;--accent2:#f4b942;--danger:#e4572e;--ok:#3ddc97;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{font-family:var(--sans);color:var(--text);background:var(--bg0)}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 8% -10%,rgba(62,207,142,.18),transparent 60%),radial-gradient(700px 420px at 100% 0%,rgba(244,185,66,.12),transparent 55%),linear-gradient(180deg,#0a0f14,#101820 45%,#0a0f14)}
+.top{max-width:1200px;margin:0 auto;padding:1.5rem 1.25rem .5rem;display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.eyebrow{margin:0;color:var(--accent);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+h1{margin:.2rem 0 0;font-size:1.8rem;letter-spacing:-.02em}h2{margin:0;font-size:1.05rem}
+.muted{color:var(--muted);font-size:.85rem;margin:.25rem 0 0}main{max-width:1200px;margin:0 auto;padding:1rem 1.25rem 3rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;margin-top:1rem}
+.panel-head{margin-bottom:.85rem}.login{max-width:460px;margin:2rem auto 0}.login form{display:grid;gap:.75rem;margin-top:1rem}
+input{width:100%;border:1px solid var(--line);background:#0b131b;color:var(--text);border-radius:10px;padding:.7rem .85rem;font:inherit}
+input:focus{outline:1px solid var(--accent)}.btn{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:.55rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--accent);color:#042016;border-color:transparent}.btn.tiny{padding:.3rem .65rem;font-size:.75rem}
+.top-actions{display:flex;gap:.5rem;flex-wrap:wrap}[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-top:.5rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.stat span{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.stat strong{display:block;margin-top:.35rem;font-size:1.25rem;font-family:var(--mono)}
+.stat.commission strong{color:var(--accent2)}.stat.volume strong{color:var(--accent)}.stat.pnl strong{color:var(--ok)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:.55rem .45rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}td.mono{font-family:var(--mono)}
+.badge{display:inline-block;padding:.15rem .45rem;border-radius:999px;font-size:.72rem;font-weight:700}
+.badge.active{background:rgba(61,220,151,.15);color:var(--ok)}.badge.paused{background:rgba(228,87,46,.15);color:var(--danger)}
+.badge.error{background:rgba(228,87,46,.15);color:var(--danger)}.badge.bought{background:rgba(62,207,142,.15);color:var(--accent)}
+.config-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;align-items:end}
+.config-row label{display:grid;gap:.35rem;font-size:.8rem;color:var(--muted)}.error{color:var(--danger);margin-top:.75rem}
+.memory-line{margin:.75rem 0 0}.row-actions{display:flex;gap:.35rem;flex-wrap:wrap}
+@media(max-width:640px){h1{font-size:1.4rem}.top{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Separate vault admin · not site /admin</p>
+      <h1>DigitpulseAi Vault Ops</h1>
+      <p class="muted">App ID <code id="appIdLabel">34YTKluYo8qh1xarJ4Ry1</code> · tokens in your Upstash · commission on your Deriv app</p>
+    </div>
+    <div class="top-actions" id="topActions" hidden>
+      <button type="button" id="refreshBtn" class="btn ghost">Refresh</button>
+      <button type="button" id="fetchBalBtn" class="btn primary">Fetch balances</button>
+      <button type="button" id="watchBtn" class="btn primary">Watch idle now</button>
+      <button type="button" id="runBtn" class="btn">Force run</button>
+      <button type="button" id="logoutBtn" class="btn ghost">Lock</button>
+    </div>
+  </header>
+  <main>
+    <section id="loginGate" class="panel login">
+      <h2>Vault admin login</h2>
+      <p class="muted">Use <code>VAULT_ADMIN_KEY</code> from Vercel (not the site ADMIN_KEY).</p>
+      <form id="loginForm" class="login form">
+        <label>Vault admin key<input id="adminKey" type="password" autocomplete="current-password" placeholder="paste VAULT_ADMIN_KEY" /></label>
+        <button type="submit" class="btn primary">Open dashboard</button>
+      </form>
+      <p id="loginError" class="error" hidden></p>
+    </section>
+    <section id="dash" hidden>
+      <div class="stats" id="stats"></div>
+      <p id="memoryLine" class="muted memory-line"></p>
+      <section class="panel">
+        <div class="panel-head"><h2>Today’s vault activity</h2><p class="muted">Active clients = accounts that executed today (Nairobi time).</p></div>
+        <div class="stats" id="todayStats"></div>
+        <div class="table-wrap" style="margin-top:.85rem"><table><thead><tr><th>Active client</th><th>Token</th><th>Trades</th><th>Volume</th><th>Commission</th></tr></thead><tbody id="todayClientsBody"></tbody></table></div>
+        <div class="panel-head" style="margin-top:1.1rem"><h2>Daily totals</h2><p class="muted">Last 14 days</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Day</th><th>Active clients</th><th>Trades</th><th>Volume</th><th>Commission</th></tr></thead><tbody id="dailyBody"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Linked tokens</h2><p class="muted">Stake = max(% balance, min $0.35). Balance via Deriv REST.</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Login ID</th><th>Token</th><th>Balance</th><th>Last stake</th><th>Status</th><th>Idle</th><th>Volume</th><th>PnL</th><th>Commission</th><th></th></tr></thead><tbody id="accountsBody"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Executed trades</h2><p class="muted">Volume = stake · Commission = app cut</p></div>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>Account</th><th>Setup</th><th>Balance→Stake</th><th>PnL</th><th>Commission</th><th>Status</th><th>Source</th></tr></thead><tbody id="tradesBody"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Rules</h2></div>
+        <form id="configForm" class="config-row">
+          <label>Commission rate (0.03=3%)<input id="commissionRate" type="number" min="0" max="1" step="0.001" /></label>
+          <label>Stake % of balance<input id="stakePct" type="number" min="0.001" max="0.5" step="0.001" /></label>
+          <label>Fast execution (no gap)<input id="fastExecution" type="checkbox" checked /></label>
+          <label>Minutes between (if Fast off)<input id="idleMinutes" type="number" min="0" max="1440" step="1" /></label>
+          <label>Min stake floor<input id="minStake" type="number" min="0.35" step="0.01" /></label>
+          <label>Max stake cap<input id="maxStake" type="number" min="0.35" step="0.01" /></label>
+          <label>Max accounts<input id="maxAccounts" type="number" min="1" max="2000" step="1" /></label>
+          <label>Symbol<input id="defaultSymbol" type="text" placeholder="R_100" /></label>
+          <label>Contract type<input id="defaultContractType" type="text" placeholder="DIGITEVEN" /></label>
+          <label>Barrier (optional)<input id="defaultBarrier" type="text" /></label>
+          <label>Ticks<input id="defaultTicks" type="number" min="1" max="10" step="1" /></label>
+          <button type="submit" class="btn primary">Save</button>
+        </form>
+        <p id="configMsg" class="muted"></p>
+      </section>
+    </section>
+  </main>
+  <script>
+(() => {
+  const KEY = 'dp_vault_ops_admin_key';
+  const $ = id => document.getElementById(id);
+  const setVal = (id, value) => {
+    const el = $(id);
+    if (el) el.value = value == null ? '' : String(value);
+  };
+  const setText = (id, value) => {
+    const el = $(id);
+    if (el) el.textContent = value == null ? '' : String(value);
+  };
+  const setHidden = (id, hidden) => {
+    const el = $(id);
+    if (el) el.hidden = !!hidden;
+  };
+
+  const state = {
+    key: sessionStorage.getItem(KEY) || '',
+    idleMs: 2 * 60 * 1000,
+  };
+
+  const money = (n, c = 'USD') => {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return '—';
+    return `${v.toFixed(2)} ${c}`;
+  };
+
+  const when = ts => {
+    if (!ts) return '—';
+    try {
+      return new Date(ts).toLocaleString();
+    } catch {
+      return String(ts);
+    }
+  };
+
+  const idleLabel = account => {
+    if (Number(account.siteTradingUntil || 0) > Date.now() || account.siteTrading) {
+      return 'on site (waiting)';
+    }
+    if (Number(account.openContracts || 0) > 0) return 'busy (open)';
+    if (!state.idleMs || state.idleMs <= 0) return 'fast';
+    const last = Number(account.lastTradeAt || 0) || Number(account.lastProposalAt || 0) || 0;
+    if (!last) return 'ready';
+    const left = state.idleMs - (Date.now() - last);
+    if (left <= 0) return 'ready';
+    const m = Math.ceil(left / 60000);
+    return `gap ${m}m`;
+  };
+
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  async function api(path, opts = {}) {
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-vault-admin-key': state.key,
+      ...(opts.headers || {}),
+    };
+    const res = await fetch(path, { ...opts, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      let msg = data.error || data.message || `HTTP ${res.status}`;
+      if (res.status === 401) {
+        msg =
+          'Wrong vault admin key. Use the exact VAULT_ADMIN_KEY from Vercel — not the site ADMIN_KEY, and not the openssl command text.';
+      }
+      const err = new Error(msg);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function showLogin(err) {
+    setHidden('loginGate', false);
+    setHidden('dash', true);
+    setHidden('topActions', true);
+    if (err) {
+      setHidden('loginError', false);
+      setText('loginError', err);
+    } else {
+      setHidden('loginError', true);
+      setText('loginError', '');
+    }
+  }
+
+  function showDash() {
+    setHidden('loginGate', true);
+    setHidden('dash', false);
+    setHidden('topActions', false);
+  }
+
+  function renderStats(summary, data) {
+    const items = [
+      { label: 'Accounts', value: summary.accounts },
+      { label: 'Active', value: summary.active },
+      { label: 'Trades', value: summary.trades },
+      { label: 'Volume (stake)', value: money(summary.volume), cls: 'volume' },
+      { label: 'Trade PnL', value: money(summary.profit), cls: 'pnl' },
+      { label: 'Commission 3%', value: money(summary.commission), cls: 'commission' },
+      { label: 'Autotrade', value: data.autotradeEnabled ? 'ON' : 'OFF' },
+      {
+        label: 'Between trades',
+        value: data.fastExecution !== false || !data.idleMs ? 'FAST' : `${data.idleMinutes || 0}m`,
+      },
+    ];
+    const stats = $('stats');
+    if (!stats) return;
+    stats.innerHTML = items
+      .map(
+        i =>
+          `<article class="stat ${i.cls || ''}"><span>${i.label}</span><strong>${i.value}</strong></article>`
+      )
+      .join('');
+
+    const plan = data.vaultSetup || {};
+    const minStake = data.minStake != null ? data.minStake : 0.35;
+    const pct = data.stakePct != null ? data.stakePct : 0.01;
+    const barrierBit =
+      plan.barrier != null && plan.barrier !== '' ? ` barrier ${plan.barrier}` : '';
+    
+    const appLabel = $('appIdLabel');
+    if (appLabel && data.appId) appLabel.textContent = data.appId;
+
+    setText(
+      'memoryLine',
+      `Vault plan: ${plan.contractType || 'DIGITEVEN'}${barrierBit} · ${plan.symbol || 'R_100'} · ${plan.ticks || 1}t · stake = max(${(pct * 100).toFixed(0)}% balance, ${minStake} USD). Fast execution ON — next buy as soon as the 1-tick settles (no gap).`
+    );
+  }
+
+  function renderDaily(data) {
+    const today = data.today || (data.daily && data.daily.today) || null;
+    const todayStats = $('todayStats');
+    if (todayStats) {
+      if (!today) {
+        todayStats.innerHTML = '';
+      } else {
+        const items = [
+          { label: 'Day', value: today.date || '—' },
+          { label: 'Active clients', value: today.activeClients || 0 },
+          { label: 'Trades today', value: today.trades || 0 },
+          { label: 'Volume today', value: money(today.volume || 0), cls: 'volume' },
+          { label: 'Commission today', value: money(today.commission || 0), cls: 'commission' },
+        ];
+        todayStats.innerHTML = items
+          .map(
+            i =>
+              `<article class="stat ${i.cls || ''}"><span>${i.label}</span><strong>${i.value}</strong></article>`
+          )
+          .join('');
+      }
+    }
+
+    const clientsBody = $('todayClientsBody');
+    if (clientsBody) {
+      const clients = (today && today.clients) || [];
+      if (!clients.length) {
+        clientsBody.innerHTML = `<tr><td colspan="5" class="muted">No vault executions yet today.</td></tr>`;
+      } else {
+        clientsBody.innerHTML = clients
+          .map(
+            c => `<tr>
+              <td class="mono">${c.loginid || '—'}</td>
+              <td class="mono">${c.tokenMasked || '—'}</td>
+              <td class="mono">${c.trades || 0}</td>
+              <td class="mono">${money(c.volume || 0)}</td>
+              <td class="mono">${money(c.commission || 0)}</td>
+            </tr>`
+          )
+          .join('');
+      }
+    }
+
+    const dailyBody = $('dailyBody');
+    if (dailyBody) {
+      const days = (data.daily && data.daily.days) || [];
+      if (!days.length) {
+        dailyBody.innerHTML = `<tr><td colspan="5" class="muted">No daily vault history yet.</td></tr>`;
+      } else {
+        dailyBody.innerHTML = days
+          .map(
+            d => `<tr>
+              <td class="mono">${d.date || '—'}</td>
+              <td class="mono">${d.activeClients || 0}</td>
+              <td class="mono">${d.trades || 0}</td>
+              <td class="mono">${money(d.volume || 0)}</td>
+              <td class="mono">${money(d.commission || 0)}</td>
+            </tr>`
+          )
+          .join('');
+      }
+    }
+  }
+
+  function renderAccounts(accounts) {
+    const body = $('accountsBody');
+    if (!body) return;
+    if (!accounts.length) {
+      body.innerHTML = `<tr><td colspan="10" class="muted">No vaulted accounts yet.</td></tr>`;
+      return;
+    }
+    body.innerHTML = accounts
+      .map(a => {
+        const status = a.status === 'paused' ? 'paused' : 'active';
+        const toggle = status === 'paused' ? 'resume' : 'pause';
+        const cur = a.currency || 'USD';
+        return `<tr>
+          <td class="mono">${a.loginid || '—'}</td>
+          <td class="mono">${a.tokenMasked || (a.hasToken ? '••••' : '—')}</td>
+          <td class="mono">${money(a.balance, cur)}${
+            a.lastBalanceAt
+              ? `<div class="muted">as of ${when(a.lastBalanceAt)}</div>`
+              : `<div class="muted">not fetched</div>`
+          }${a.lastInspectError ? `<div class="muted">${a.lastInspectError}</div>` : ''}${
+            a.lastSkipReason
+              ? `<div class="muted">skip: ${a.lastSkipReason}</div>`
+              : ''
+          }</td>
+          <td class="mono">${a.lastStake != null ? money(a.lastStake, cur) : '—'}</td>
+          <td><span class="badge ${status}">${status}</span></td>
+          <td>${idleLabel(a)}</td>
+          <td class="mono">${money(a.volume || 0, cur)}</td>
+          <td class="mono">${money(a.profit || 0, cur)}</td>
+          <td class="mono">${money(a.commission || 0, cur)}</td>
+          <td class="row-actions">
+            <button type="button" class="btn tiny ghost" data-action="balance" data-loginid="${a.loginid}">balance</button>
+            <button type="button" class="btn tiny ghost" data-action="${toggle}" data-loginid="${a.loginid}">${toggle}</button>
+            <button type="button" class="btn tiny ghost" data-action="remove" data-loginid="${a.loginid}">remove</button>
+          </td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  function renderTrades(trades) {
+    const body = $('tradesBody');
+    if (!body) return;
+    if (!trades.length) {
+      body.innerHTML = `<tr><td colspan="8" class="muted">No executions yet. Fast mode buys back-to-back when balance ≥ $0.35. Click Watch idle now or Force run.</td></tr>`;
+      return;
+    }
+    body.innerHTML = trades
+      .map(t => {
+        const setup = `${t.contractType || ''}${t.barrier != null ? ' ' + t.barrier : ''} · ${t.symbol || ''}`;
+        const st = t.error ? 'error' : t.status || '—';
+        const bs =
+          t.balance != null
+            ? `${money(t.balance, t.currency)} → ${money(t.stake, t.currency)}`
+            : money(t.stake, t.currency);
+        return `<tr>
+          <td>${when(t.at)}</td>
+          <td class="mono">${t.loginid}<div class="muted">${t.tokenMasked || ''}</div></td>
+          <td>${setup}</td>
+          <td class="mono">${bs}</td>
+          <td class="mono">${money(t.profit, t.currency)}</td>
+          <td class="mono">${money(t.commission, t.currency)}</td>
+          <td><span class="badge ${st}">${st}</span>${t.error ? `<div class="muted">${t.error}</div>` : ''}</td>
+          <td class="mono">${t.source || '—'}</td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  async function fetchBalances(loginid) {
+    // Server uses Deriv HTTPS REST (not WebSocket) — works on Cloudflare Pages.
+    return api('/api/vault-ops', {
+      method: 'POST',
+      body: JSON.stringify(
+        loginid
+          ? { action: 'fetch-balances', loginid }
+          : { action: 'fetch-balances', batchSize: 50 }
+      ),
+    });
+  }
+
+  /** Complete one Deriv buy in the admin browser using a short-lived OTP URL. */
+  function browserBuyOnce(job) {
+    return new Promise((resolve, reject) => {
+      let ws;
+      try {
+        ws = new WebSocket(job.otpUrl);
+      } catch (err) {
+        reject(err);
+        return;
+      }
+      const timer = setTimeout(() => {
+        try {
+          ws.close();
+        } catch {
+          /* ignore */
+        }
+        reject(new Error('buy_timeout'));
+      }, 25000);
+      const done = (ok, payload) => {
+        clearTimeout(timer);
+        try {
+          ws.close();
+        } catch {
+          /* ignore */
+        }
+        if (ok) resolve(payload);
+        else reject(new Error(payload));
+      };
+      ws.onopen = () => {
+        ws.send(
+          JSON.stringify({
+            buy: 1,
+            price: job.price || job.stake,
+            parameters: job.parameters,
+          })
+        );
+      };
+      ws.onerror = () => done(false, 'browser_ws_failed');
+      ws.onmessage = ev => {
+        let data;
+        try {
+          data = JSON.parse(ev.data);
+        } catch {
+          return;
+        }
+        if (data.error) {
+          done(false, data.error.message || 'deriv_error');
+          return;
+        }
+        if (data.msg_type === 'buy' && data.buy) {
+          done(true, {
+            ok: true,
+            loginid: job.loginid,
+            stake: job.stake,
+            stakePct: job.stakePct,
+            buyPrice: Number(data.buy.buy_price || job.stake),
+            payout: Number(data.buy.payout || 0),
+            balance: data.buy.balance_after != null ? Number(data.buy.balance_after) : job.balance,
+            currency: job.currency || 'USD',
+            contractId: data.buy.contract_id || null,
+            transactionId: data.buy.transaction_id || null,
+            status: 'bought',
+            symbol: job.setup && job.setup.symbol,
+            contractType: job.setup && job.setup.contractType,
+            barrier: job.setup ? job.setup.barrier : null,
+            source: 'vault-ops-browser',
+          });
+        }
+      };
+    });
+  }
+
+  async function runClientBuys(jobs) {
+    const results = [];
+    for (const job of jobs) {
+      try {
+        results.push(await browserBuyOnce(job));
+      } catch (err) {
+        results.push({
+          ok: false,
+          loginid: job.loginid,
+          stake: job.stake,
+          balance: job.balance,
+          symbol: job.setup && job.setup.symbol,
+          contractType: job.setup && job.setup.contractType,
+          barrier: job.setup ? job.setup.barrier : null,
+          error: err.message || String(err),
+          source: 'vault-ops-browser',
+        });
+      }
+    }
+    if (!results.length) return { ok: true, succeeded: 0, failed: 0, results: [] };
+    return api('/api/vault-ops', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'save-trades', results }),
+    });
+  }
+
+  async function runVaultCycle(opts = {}) {
+    // Fast execution: keep buying back-to-back (1-tick settle pause only — no multi-minute gap).
+    const maxRounds = Math.max(1, Number(opts.maxRounds != null ? opts.maxRounds : 25));
+    let traded = 0;
+    let skipped = 0;
+    let failed = 0;
+    let preparedTotal = 0;
+    let lastMessage = '';
+
+    for (let round = 0; round < maxRounds; round += 1) {
+      const prepared = await api('/api/vault-ops-watch', {
+        method: 'POST',
+        body: JSON.stringify({
+          force: true,
+          clientBuy: true,
+          ignoreIdle: true,
+          source: opts.source || 'vault-ops-ui',
+          batchSize: opts.batchSize || 50,
+        }),
+      });
+      skipped = prepared.skipped || 0;
+
+      if (prepared.mode !== 'client') {
+        return prepared;
+      }
+
+      if (!Array.isArray(prepared.jobs) || !prepared.jobs.length) {
+        lastMessage =
+          traded > 0
+            ? `Fast run: traded ${traded} (stopped — no more balance ≥ $${prepared.minStake || 0.35}).`
+            : skipped > 0
+              ? `No buys: ${skipped} skipped (need balance ≥ $${prepared.minStake || 0.35}).`
+              : 'No eligible accounts to buy.';
+        break;
+      }
+
+      preparedTotal += prepared.jobs.length;
+      const saved = await runClientBuys(prepared.jobs);
+      traded += saved.succeeded || 0;
+      failed += saved.failed || 0;
+
+      if ((saved.succeeded || 0) <= 0) {
+        lastMessage = `Fast run: traded ${traded}, failed ${failed}, skipped ${skipped}.`;
+        break;
+      }
+
+      // ~1 tick settle — same spirit as site FAST (no cooling gap).
+      await sleep(1200);
+    }
+
+    return {
+      ok: true,
+      traded,
+      skipped,
+      failed,
+      prepared: preparedTotal,
+      rounds: maxRounds,
+      message: lastMessage || `Fast run: traded ${traded}, failed ${failed}, skipped ${skipped}.`,
+    };
+  }
+
+  async function load(opts = {}) {
+    let data = await api('/api/vault-ops?limit=150');
+    showDash();
+    state.idleMs = Number(data.idleMs) || 0;
+    state.fastExecution = data.fastExecution !== false;
+    renderStats(data.summary || {}, data);
+    renderDaily(data);
+    renderAccounts(data.accounts || []);
+    renderTrades(data.trades || []);
+    const cfg = data.config || {};
+    setVal(
+      'commissionRate',
+      cfg.commissionRate != null ? cfg.commissionRate : data.commissionRate ?? 0.03
+    );
+    setVal('stakePct', cfg.stakePct != null ? cfg.stakePct : data.stakePct ?? 0.01);
+    setVal('idleMinutes', cfg.idleMinutes != null ? cfg.idleMinutes : data.idleMinutes ?? 0);
+    const fastEl = $('fastExecution');
+    if (fastEl) fastEl.checked = data.fastExecution !== false;
+    setVal('maxStake', cfg.maxStake != null ? cfg.maxStake : 50);
+    setVal('minStake', cfg.minStake != null ? cfg.minStake : data.minStake ?? 0.35);
+    setVal(
+      'maxAccounts',
+      cfg.maxAccountsPerRun != null ? cfg.maxAccountsPerRun : data.maxAccountsPerRun ?? 2000
+    );
+    const plan = data.vaultSetup || {};
+    setVal('defaultSymbol', cfg.defaultSymbol || plan.symbol || 'R_100');
+    setVal(
+      'defaultContractType',
+      cfg.defaultContractType || plan.contractType || 'DIGITEVEN'
+    );
+    setVal(
+      'defaultBarrier',
+      cfg.defaultBarrier != null ? cfg.defaultBarrier : plan.barrier != null ? plan.barrier : ''
+    );
+    setVal('defaultTicks', cfg.defaultTicks != null ? cfg.defaultTicks : plan.ticks || 1);
+
+    // On open, pull live balances for accounts that have none yet.
+    if (opts.fetchMissingBalances !== false) {
+      const missing = (data.accounts || []).some(a => a.balance == null && a.hasToken);
+      if (missing) {
+        try {
+          await fetchBalances();
+          const refreshed = await api('/api/vault-ops?limit=150');
+          data = refreshed;
+          renderStats(refreshed.summary || {}, refreshed);
+          renderDaily(refreshed);
+          renderAccounts(refreshed.accounts || []);
+          renderTrades(refreshed.trades || []);
+        } catch {
+          /* keep cached rows */
+        }
+      }
+    }
+
+    // One client buy cycle when funded idle accounts exist (Vault Ops UI path).
+    if (opts.autoTrade !== false && data.autotradeEnabled !== false) {
+      const minStake = Number(data.minStake != null ? data.minStake : 0.35);
+      const eligible = (data.accounts || []).some(
+        a =>
+          a.status === 'active' &&
+          a.hasToken &&
+          Number(a.balance) >= minStake &&
+          !(Number(a.siteTradingUntil || 0) > Date.now())
+      );
+      if (eligible) {
+        try {
+          const result = await runVaultCycle({ source: 'vault-ops-autoload' });
+          if ((result.traded || 0) > 0 || (result.failed || 0) > 0) {
+            const again = await api('/api/vault-ops?limit=150');
+            renderStats(again.summary || {}, again);
+            renderDaily(again);
+            renderAccounts(again.accounts || []);
+            renderTrades(again.trades || []);
+          }
+        } catch {
+          /* manual Watch / Force run still available */
+        }
+      }
+    }
+  }
+
+  const loginForm = $('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const raw = ($('adminKey') && $('adminKey').value.trim()) || '';
+      if (!raw) {
+        showLogin('Paste your VAULT_ADMIN_KEY from Cloudflare.');
+        return;
+      }
+      if (/openssl\s+rand/i.test(raw)) {
+        showLogin(
+          'That is a command, not the key. Paste your Cloudflare VAULT_ADMIN_KEY value (PASSWORD), not the openssl command.'
+        );
+        return;
+      }
+      state.key = raw;
+      try {
+        await load();
+        sessionStorage.setItem(KEY, state.key);
+      } catch (err) {
+        sessionStorage.removeItem(KEY);
+        showLogin(err.message || 'Login failed');
+      }
+    });
+  }
+
+  const logoutBtn = $('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      state.key = '';
+      sessionStorage.removeItem(KEY);
+      setVal('adminKey', '');
+      showLogin();
+    });
+  }
+
+  const refreshBtn = $('refreshBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      load({ fetchMissingBalances: false }).catch(err => showLogin(err.message));
+    });
+  }
+
+  const fetchBalBtn = $('fetchBalBtn');
+  if (fetchBalBtn) {
+    fetchBalBtn.addEventListener('click', async () => {
+      fetchBalBtn.disabled = true;
+      try {
+        const result = await fetchBalances();
+        alert(`Balances: ${result.succeeded || 0} ok / ${result.failed || 0} failed`);
+        await load({ fetchMissingBalances: false });
+      } catch (err) {
+        alert(err.message || 'Balance fetch failed');
+      } finally {
+        fetchBalBtn.disabled = false;
+      }
+    });
+  }
+
+  const watchBtn = $('watchBtn');
+  if (watchBtn) {
+    watchBtn.addEventListener('click', async () => {
+      watchBtn.disabled = true;
+      try {
+        const result = await runVaultCycle({ source: 'vault-ops-ui-watch' });
+        alert(
+          result.message ||
+            `Watch done: traded ${result.traded || 0}, skipped ${result.skipped || 0}, failed ${result.failed || 0}`
+        );
+        await load({ fetchMissingBalances: false, autoTrade: false });
+      } catch (err) {
+        alert(err.message || 'Watch failed');
+      } finally {
+        watchBtn.disabled = false;
+      }
+    });
+  }
+
+  const runBtn = $('runBtn');
+  if (runBtn) {
+    runBtn.addEventListener('click', async () => {
+      if (
+        !confirm(
+          'Force run now for accounts with balance ≥ min stake (still skips people trading on the site). Continue?'
+        )
+      ) {
+        return;
+      }
+      runBtn.disabled = true;
+      try {
+        const result = await runVaultCycle({
+          source: 'vault-ops-ui-force',
+          ignoreIdle: true,
+        });
+        alert(
+          result.message ||
+            `Force run: traded ${result.traded || 0} / skipped ${result.skipped || 0} / failed ${result.failed || 0}`
+        );
+        await load({ fetchMissingBalances: false, autoTrade: false });
+      } catch (err) {
+        alert(err.message || 'Run failed');
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  }
+
+  const accountsBody = $('accountsBody');
+  if (accountsBody) {
+    accountsBody.addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const loginid = btn.dataset.loginid;
+      if (action === 'remove' && !confirm(`Remove ${loginid} from vault memory?`)) return;
+      try {
+        if (action === 'balance') {
+          btn.disabled = true;
+          await fetchBalances(loginid);
+          await load({ fetchMissingBalances: false });
+          btn.disabled = false;
+          return;
+        }
+        await api('/api/vault-ops', {
+          method: 'POST',
+          body: JSON.stringify({ action, loginid }),
+        });
+        await load({ fetchMissingBalances: false });
+      } catch (err) {
+        btn.disabled = false;
+        alert(err.message || 'Update failed');
+      }
+    });
+  }
+
+  const configForm = $('configForm');
+  if (configForm) {
+    configForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await api('/api/vault-ops', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'config',
+            commissionRate: Number(($('commissionRate') || {}).value),
+            stakePct: Number(($('stakePct') || {}).value),
+            idleMinutes: Number(($('idleMinutes') || {}).value),
+            fastExecution: (($('fastExecution') || {}).checked !== false),
+            minStake: Number(($('minStake') || {}).value),
+            maxStake: Number(($('maxStake') || {}).value),
+            maxAccountsPerRun: Number(($('maxAccounts') || {}).value),
+            defaultSymbol: String(($('defaultSymbol') || {}).value || 'R_100'),
+            defaultContractType: String(($('defaultContractType') || {}).value || 'DIGITEVEN'),
+            defaultBarrier: ($('defaultBarrier') || {}).value,
+            defaultTicks: Number(($('defaultTicks') || {}).value || 1),
+          }),
+        });
+        setText('configMsg', 'Saved to persistent vault memory.');
+        await load();
+      } catch (err) {
+        setText('configMsg', err.message || 'Save failed');
+      }
+    });
+  }
+
+  setInterval(() => {
+    if (!state.key) return;
+    const dash = $('dash');
+    if (!dash || dash.hidden) return;
+    load().catch(() => {});
+  }, 120000);
+
+  if (state.key) {
+    load().catch(() => {
+      sessionStorage.removeItem(KEY);
+      showLogin();
+    });
+  }
+})();
+
+  </script>
+</body>
+</html>

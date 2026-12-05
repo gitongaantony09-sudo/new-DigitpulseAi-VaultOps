@@ -1,0 +1,36 @@
+DigitpulseAi — keys checklist (owner only)
+==========================================
+
+Site payment admin
+------------------
+URL:  https://digitpulseai.site/admin
+ENV:  ADMIN_KEY   = (your existing long random key)
+
+Vault Ops (NEW — separate)
+--------------------------
+URL:  https://digitpulseai.site/vault-ops/
+ENV:  VAULT_ADMIN_KEY = (NEW key, different from ADMIN_KEY)
+      Generate: openssl rand -base64 24
+      Paste the OUTPUT only.
+
+Deriv
+-----
+App / client id: 34YTKluYo8qh1xarJ4Ry1
+Redirect: https://digitpulseai.site/
+Commission: follows this App ID on every vault + site trade.
+
+Upstash
+-------
+Already from Vercel Storage (KV_REST_* or UPSTASH_REDIS_REST_*).
+Vault data uses keys starting with: dp:vault:
+
+Optional
+--------
+VAULT_APP_ID=34YTKluYo8qh1xarJ4Ry1
+VAULT_FAST_EXECUTION=true
+VAULT_AUTOTRADE_ENABLED=true
+VAULT_COMMISSION_RATE=0.03
+VAULT_STAKE_MIN=0.35
+VAULT_UPSTREAM_URL=   (leave empty)
+
+After setting env vars → Redeploy on Vercel → open /vault-ops/

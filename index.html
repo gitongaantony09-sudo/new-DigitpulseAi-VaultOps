@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigitpulseAi</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DigitpulseAi">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#0b1020;--card:#141b34;--bd:#263056;--tx:#e8ecff;--mu:#9aa6d6;--ac:#22d3a6;--ac2:#6366f1;--wr:#fbbf24;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f6ff;--card:#fff;--bd:#d9def5;--tx:#141b34;--mu:#5b6591;--ac:#0d9f7e;--ac2:#4f46e5;--wr:#b45309}}
+:root[data-theme="light"]{--bg:#f4f6ff;--card:#fff;--bd:#d9def5;--tx:#141b34;--mu:#5b6591;--ac:#0d9f7e;--ac2:#4f46e5;--wr:#b45309}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b34;--bd:#263056;--tx:#e8ecff;--mu:#9aa6d6;--ac:#22d3a6;--ac2:#6366f1;--wr:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.w{max-width:960px;margin:0 auto;padding-block:20px 96px;padding-inline:max(clamp(16px,5vw,32px),env(safe-area-inset-left,0px)) max(clamp(16px,5vw,32px),env(safe-area-inset-right,0px))}
+html,body{overflow-x:clip}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{font-weight:800;font-size:1.25rem}.logo b{color:var(--ac)}
+.pill{font-size:.8rem;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:4px 10px}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:.2em 0}
+h2{margin:.2em 0 .6em}
+p{color:var(--mu)}
+.btn{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn.g{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.plan{cursor:pointer;position:relative;transition:.15s}
+.plan:hover,.plan.sel{border-color:var(--ac);transform:translateY(-2px)}
+.price{font-size:2rem;font-weight:800}.price small{font-size:.9rem;color:var(--mu);font-weight:400}
+.tag{position:absolute;top:-10px;right:14px;background:var(--ac);color:#04221b;font-size:.7rem;font-weight:800;padding:2px 10px;border-radius:99px}
+ul{padding-left:18px;color:var(--mu)}
+.row{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0 14px}
+.row code{flex:1;min-width:0;word-break:break-all;font-size:.9rem}
+.row button{border:0;background:var(--ac2);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs .btn{flex:1}
+.hid{display:none}
+.wait{text-align:center}.wait .ic{font-size:3rem}
+.note{font-size:.8rem;color:var(--wr)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+body{background:radial-gradient(900px 420px at 85% -80px,color-mix(in srgb,var(--ac2) 28%,transparent),transparent),radial-gradient(700px 380px at -10% 10%,color-mix(in srgb,var(--ac) 18%,transparent),transparent),var(--bg)}
+main>*{animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 50%,transparent)}70%{box-shadow:0 0 0 10px transparent}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 80%,var(--ac2)))}
+.digits{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.digits span{width:34px;height:42px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:8px;font-weight:800;color:var(--ac);background:var(--bg);animation:fl 3s ease-in-out infinite}
+.digits span:nth-child(2n){animation-delay:.4s}.digits span:nth-child(3n){animation-delay:.9s}
+.btn{transition:transform .15s,box-shadow .15s}.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb,var(--ac2) 40%,transparent)}
+.hero .btn:first-child{animation:pulse 2.2s infinite}
+.card{transition:border-color .2s,transform .2s}
+.rv{transition:opacity .3s}.rv.out{opacity:0}
+.st{color:var(--wr);letter-spacing:2px}
+.rv .card b{display:block}
+input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;margin:4px 0 10px}
+.ft{text-align:center;font-size:.75rem;color:var(--mu);margin-top:28px}
+
+.bars{display:flex;gap:6px}.bar{flex:1;display:flex;flex-direction:column;align-items:center}
+.bt{height:90px;width:100%;display:flex;align-items:flex-end}.bt i{display:block;width:100%;background:linear-gradient(var(--ac2),var(--ac));border-radius:4px 4px 0 0;transition:height .4s}
+.bar span{font-size:.7rem;color:var(--mu);margin-top:4px}
+.lock{position:relative;margin-top:14px;border:1px dashed var(--bd);border-radius:10px;padding:14px;text-align:center}
+.lock .bl{filter:blur(6px);font-weight:700;user-select:none}.lock .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+details{border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:8px 0;background:var(--card)}summary{cursor:pointer;font-weight:700}details p{margin:8px 0 0}
+
+/* signal board */
+body.dxon .w{max-width:none}
+body.dxon{color-scheme:light;--bg:#f3f5fb;--card:#fff;--bd:#cbd3e6;--tx:#101828;--mu:#4a5578;--ac:#08795d;--ac2:#4f46e5;--wr:#b45309}
+.dxr{display:block}.dxt0{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.dxt0 h2{margin:0;font-size:1.3rem;flex:1 1 auto}
+.dxb2{background:#f1f4fb;color:#1b2540;border:1px solid #cbd3e6;border-radius:4px;padding:9px 14px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;min-height:40px}
+.dxb2.on{background:#08795d;border-color:#08795d;color:#fff}.dxb2:disabled{opacity:.45;cursor:not-allowed}
+.dxseg{display:flex;gap:6px;flex-wrap:wrap}.dxrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.dxsel{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;font:inherit;min-height:40px;max-width:100%}
+.dxn{font-size:.8rem;color:var(--mu)}
+.dxp{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:4px;font-weight:800;font-size:.85rem;border:1px solid var(--bd);background:var(--card)}
+.dxp i{width:9px;height:9px;border-radius:1px;background:var(--wr)}.dxp.ok i{background:#22c55e;box-shadow:0 0 8px #22c55e}.dxp.bad i{background:#ef4444}.dxp.wait i{animation:dxb 1s ease-in-out infinite}
+@keyframes dxb{50%{opacity:.25}}
+.dxm0{background:#fff;border:1px solid #cbd3e6;border-radius:6px;padding:12px 14px;margin:6px 0 14px}
+.dxmh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dxmh b{flex:1 1 auto}.dxmh label{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mu)}
+.dxmr{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap;min-height:64px}
+.mpl{display:flex;align-items:center;gap:10px;min-width:150px;min-height:56px;opacity:0}.mpl:empty{display:none}.mpl b{font-size:2.8rem;line-height:1;color:var(--ac);font-weight:900}.mpl span{font-size:.85rem;color:var(--mu)}
+.mpl.on{opacity:1;animation:dxin .3s ease-out}.mpl.out{opacity:0;transform:scale(.9);transition:opacity .7s ease,transform .7s ease}
+@keyframes dxin{from{opacity:0;transform:scale(.8)}}
+.mpx{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 200px}.mc{background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid var(--bd);border-radius:3px;padding:3px 10px;font-size:.8rem}.mc b{color:var(--ac);font-size:1rem}.mc i{color:var(--mu);font-style:normal}.mn{color:var(--mu);font-size:.82rem}
+.dxg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.dxg.one{grid-template-columns:1fr}
+.dxc{background:#fff;border:1px solid #cbd3e6;border-radius:18px;padding:16px 16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0;box-shadow:0 1px 3px rgba(16,24,40,.08);transition:border-color .3s,box-shadow .3s}
+.dxc[data-ph=ready]{border-color:#08795d;box-shadow:0 0 0 2px rgba(8,121,93,.18),0 6px 18px rgba(8,121,93,.14);background:#fbfffd}
+.dxc.pin{border-color:#4f46e5}
+.dxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left}
+.dxh b{display:block;font-size:1.1rem;font-weight:800;color:#101828;line-height:1.25}.dxh em{display:block;font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;color:#55618a;margin-top:2px}
+.dxr2{display:flex;align-items:center;gap:8px;flex:none}
+.dxpn{background:none;border:0;padding:4px;font-size:1.05rem;line-height:1;cursor:pointer;opacity:.4;filter:grayscale(1)}.dxpn.on{opacity:1;filter:none}
+.dxv{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#08795d;display:inline-flex;align-items:center;gap:5px}.dxv:before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.dxv.off{color:#b45309}.dxv.off:before{background:#d97706}
+.dxd{margin:16px auto 10px;min-width:116px;height:116px;padding:0 22px;border-radius:58px;display:flex;align-items:center;justify-content:center;font-size:3.9rem;font-weight:800;line-height:1;color:#fff;background-color:#1560e8;background-image:linear-gradient(145deg,#2b86ff,#0b4fd6);box-shadow:0 8px 20px rgba(21,96,232,.35);font-variant-numeric:tabular-nums}
+.dxd.sm{font-size:1.6rem;letter-spacing:.02em}
+.dxd.wt{background:#eef2fb;background-color:#eef2fb;background-image:none;border:2px dashed #3b82f6;box-shadow:none;font-size:2.6rem;color:#101828}
+.dxk{font-size:1rem;font-weight:700;color:#b45309}.dxk b{font-weight:800}
+.dxt{margin-top:8px;font-size:1.25rem;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#0a7a4f;line-height:1.25}
+.dxc[data-ph=load] .dxt,.dxc[data-ph=search] .dxt{font-size:1rem;color:#0a7a4f}.dxc[data-ph=search] .dxt.cd{font-size:1.25rem;color:#b45309}.dxc[data-ph=search] .dxd:not(.wt){animation:cdp 1s ease-in-out infinite}@keyframes cdp{50%{opacity:.7}}
+.dxb{width:100%;max-width:220px;margin-top:8px;height:3px;background:#e1e6f3;overflow:hidden;border-radius:2px}.dxb i{display:block;height:100%;width:0;background:#08795d}
+.dxy{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:12px;padding-top:10px;border-top:1px dashed #cbd3e6;width:100%}.dxy i{font-style:normal;width:22px;text-align:center;padding:2px 0;border-radius:4px;background:#eaeefa;color:#3b4768;font-size:.82rem;font-weight:700}.dxy i.n{background:#dfe5ff;color:#101828;box-shadow:inset 0 -2px #4f46e5}.dxy i.m{background:#08795d;color:#fff}
+.dxl{margin-top:8px;font-size:.78rem;color:#55618a}
+.dxc.big{padding:clamp(16px,4vw,32px)}.dxc.big .dxd{min-width:clamp(190px,50vw,280px);height:clamp(190px,50vw,280px);border-radius:999px;font-size:clamp(6.5rem,26vw,10rem)}.dxc.big .dxd.sm{font-size:clamp(2.6rem,10vw,4rem)}.dxc.big .dxd.wt{font-size:clamp(4rem,14vw,6rem)}.dxc.big .dxk{font-size:1.3rem}.dxc.big .dxt{font-size:1.7rem}.dxc.big .dxy i{width:28px;font-size:1rem}
+.dxq{width:100%;margin:14px 0 0;text-align:left;color:#3b4768;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}.dxq .bars{margin-top:10px}
+.dxw{margin-bottom:12px;padding:10px 14px;border:1px solid #08795d;border-radius:6px;background:#fff;font-size:.9rem}
+.dxf0{text-align:center;font-size:.75rem;color:var(--mu);margin-top:24px}
+/* live chat */
+.lcfab{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:var(--ac2);color:#fff;font-size:1.5rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:40;display:flex;align-items:center;justify-content:center}
+.lcn{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.lcw{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:350px;max-width:calc(100vw - 24px);height:450px;max-height:calc(100dvh - 100px);background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);z-index:41}
+.lcw[hidden],.lcn[hidden],.lco[hidden],.lce[hidden]{display:none}
+.lch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--ac2);color:#fff}.lch b{display:block;line-height:1.2}
+.lcst{display:flex;align-items:center;gap:6px;font-size:.75rem;opacity:.95}.lcd{width:8px;height:8px;border-radius:50%;background:#cbd5e1}.lcd.on{background:#22c55e}.lcd.w{background:#fbbf24}
+.lcx{background:none;border:0;color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;padding:0 4px}
+.lco{padding:8px 12px;font-size:.78rem;background:color-mix(in srgb,var(--wr) 18%,transparent);color:var(--tx);border-bottom:1px solid var(--bd)}.lco a{color:var(--ac2);font-weight:700}
+.lcm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.lcr{display:flex}.lcr.c{justify-content:flex-end}
+.lcb{max-width:85%;padding:8px 12px;border-radius:14px;font-size:.9rem;overflow-wrap:anywhere;line-height:1.35}.lcb i{display:block;font-style:normal;font-size:.65rem;opacity:.7;margin-top:3px}
+.lcb.a{background:var(--soft,#eef1ff);color:var(--tx);border-bottom-left-radius:4px;align-self:flex-start}.lcb.c{background:var(--ac2);color:#fff;border-bottom-right-radius:4px}.lcb.x{opacity:.6}
+.lcty{font-size:.78rem;font-style:italic;color:var(--mu)}.lcnote{font-size:.75rem;text-align:center;color:var(--mu);padding:6px}
+.lce{padding:6px 12px;font-size:.78rem;color:#b91c1c;background:#fee2e2}
+.lcf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bd)}
+.lcf input{flex:1;min-width:0;border-radius:99px;padding:10px 14px;font:inherit;font-size:.9rem;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.lcf button{border:0;border-radius:99px;padding:0 16px;font:inherit;font-weight:700;background:var(--ac2);color:#fff;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lnk{color:var(--ac);text-decoration:underline;font-size:.8rem;cursor:pointer;display:inline-block;padding:6px 2px}
+.plan.sel{box-shadow:0 0 0 1px var(--ac),0 8px 24px color-mix(in srgb,var(--ac) 25%,transparent)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,8,20,.65);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);border:1px solid var(--bd);border-radius:16px 16px 0 0;width:min(100%,480px);height:min(80vh,600px);display:flex;flex-direction:column;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){.ov{align-items:center}.sheet{border-radius:16px}}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.x{background:none;border:0;color:var(--tx);font-size:1.7rem;line-height:1;cursor:pointer;padding:2px 10px}
+#ll{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.li{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);padding:12px 6px;font:inherit;cursor:pointer}
+.li small{color:var(--mu)}.li.on{color:var(--ac);font-weight:700}.li:hover,.li:focus-visible{background:color-mix(in srgb,var(--ac2) 18%,transparent);outline:0}
+.nr{display:flex;gap:8px;align-items:center}
+#cur[hidden]{display:none}
+.fx:empty{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;max-width:90vw;font-size:.85rem;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#toast[hidden]{display:none}
+body{top:0!important;position:static!important}.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><div class="logo" translate="no">Digitpulse<b>Ai</b></div><div class="nr"><button class="pill" id="cur" hidden aria-haspopup="dialog" aria-label="Currency" translate="no" onclick="openCur()" style="cursor:pointer;background:none;color:var(--tx)">USD</button><button class="pill" id="ib" hidden onclick="installApp()" style="cursor:pointer;background:none;color:var(--tx)">&#128241; Install app</button><button class="pill" id="lg" onclick="openLang()" aria-haspopup="dialog" aria-label="Language" style="cursor:pointer;background:none;color:var(--tx)">&#127760; <span id="lgc" translate="no">EN</span></button></div></nav>
+<main id="app"></main>
+</div>
+<div class="ov" id="lov" hidden role="dialog" aria-modal="true" aria-labelledby="lt" onclick="if(event.target===this)closeLang()"><div class="sheet"><div class="sh"><b id="lt">Language</b><button class="x" onclick="closeLang()" aria-label="Close">&times;</button></div><input id="ls" type="search" placeholder="Search language" aria-label="Search language" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="lfill(this.value)"><div id="ll" translate="no" class="notranslate"></div><p id="le" class="note" hidden>No language found.</p></div></div>
+<div class="ov" id="cov" hidden role="dialog" aria-modal="true" aria-labelledby="cti" onclick="if(event.target===this)closeCur()"><div class="sheet"><div class="sh"><b id="cti">Currency</b><button class="x" onclick="closeCur()" aria-label="Close">&times;</button></div><input id="cs" type="search" placeholder="Search currency or country" aria-label="Search currency or country" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="cfill(this.value)"><div id="cl" translate="no" class="notranslate"></div><p id="ce" class="note" hidden>No currency found.</p></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="gt" translate="no" style="position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"></div>
+<script>
+/* Deriv app id; in Deriv's dashboard set the redirect URL for this app to https://digitpulseai.site/ */
+var APP_ID="34YTKluYo8qh1xarJ4Ry1",SITE="https://digitpulseai.site/",WA="254741092009",USDT="TFqjtFXBmu6aeFMar3VZzijJqRcNYzXndB",MPESA="0741080064",PAYEE="Hezekiel Machuka";
+var PLANS=[
+{id:"matches",name:"Lower/Higher Hedging // Matches",price:169,tag:"Best value",f:["All market analysis","Lower/Higher Hedging // Matches signals","Rise/Fall, Higher/Lower, Even/Odd, Over/Under","Full year access"]},
+{id:"rfeo",name:"Rise/Fall + Even/Odd",price:100,f:["All other markets","Rise/Fall analysis","Higher/Lower analysis","Even/Odd analysis","No Lower/Higher Hedging // Matches"]},
+{id:"ou",name:"Over / Under",price:80,f:["Over/Under analysis","Digit stats and trends","Full year access"]}];
+var S={view:"home",account:null,plan:null,method:"usdt",status:null};
+function load(){try{var d=JSON.parse(localStorage.getItem("dpai")||"{}");for(var k in d)S[k]=d[k]}catch(e){}}
+function save(){try{localStorage.setItem("dpai",JSON.stringify({account:S.account,plan:S.plan,status:S.status,lang:S.lang,cid:S.cid,contact:S.contact,reg:S.reg,cur:S.cur,accts:S.accts,kmask:S.kmask,stk:S.stk,stkAmt:S.stkAmt,phone:S.phone}))}catch(e){}}
+function plan(){return PLANS.filter(function(p){return p.id===S.plan})[0]}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+function copy(t,b){var ok=function(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o},1400)};
+try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}
+var SCOPE="trade"; /* Deriv OAuth scope; change here if your app uses a different one */
+function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function parseOAuth(){var q=new URLSearchParams(location.search),c=q.get("code"),e=q.get("error");if(!c&&!e)return;var ok=false;
+var vf="";try{vf=sessionStorage.getItem("pkce_v")||"";ok=!!q.get("state")&&q.get("state")===sessionStorage.getItem("oauth_state");sessionStorage.removeItem("oauth_state");sessionStorage.removeItem("pkce_v")}catch(x){}
+try{history.replaceState(null,"",location.pathname)}catch(x){}
+if(c&&ok){S.account="deriv";S.accts=null;S.err=null;S.view="plans";save();if(vf)exch(c,vf)}else{S.err=e==="auth_failed"?"Account verification failed. Your Deriv account could not be verified. Please ensure you have a funded real account and try again.":e?"Deriv login was cancelled or failed. Please try again.":"We could not verify the Deriv login. Please start again from this site.";S.view="login"}}
+function derivLogin(){var cs="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~",v=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(64)),function(x){return cs[x%66]}).join(""),st=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return("0"+x.toString(16)).slice(-2)}).join("");
+try{sessionStorage.setItem("pkce_v",v);sessionStorage.setItem("oauth_state",st)}catch(e){S.err="Your browser is blocking storage. Enable it and try again.";return render()}
+crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(h){location.href="https://auth.deriv.com/oauth2/auth?response_type=code&client_id="+encodeURIComponent(APP_ID)+"&redirect_uri="+encodeURIComponent(SITE)+"&scope="+encodeURIComponent(SCOPE)+"&state="+st+"&code_challenge="+b64u(h)+"&code_challenge_method=S256"})}
+function demo(){S.err=null;S.account="Demo-User";save();go("plans")}
+function choosePlan(id){if(S.status==="approved"){go("dash");return}if(S.status==="rejected"||S.status==="revoked"||S.status==="expired")S.status=null;S.plan=id;save();if(S.status==="pending")go("wait");else if(!S.account)go("login");else go("pay")}
+function waLink(){var p=plan()||{name:"a plan",price:""};return "https://wa.me/"+WA+"?text="+encodeURIComponent("Hello, I have paid for DigitpulseAi ("+p.name+(p.price?" - $"+p.price+"/yr":"")+") via "+(S.method==="usdt"?"USDT TRC20":"M-Pesa"+kesNote())+". My contact: "+(S.contact||"")+". Screenshot attached.")}
+function paid(){var e=document.getElementById("ct"),c=e?e.value.trim():"";if(c.length<5){var n=document.getElementById("ctn");if(n){n.textContent="Please enter your WhatsApp number or Deriv login ID so we can match your payment.";n.style.color="#ef4444"}return}S.contact=c;S.stk=false;S.status="pending";S.reg=false;S.regErr=null;save();window.open(waLink(),"_blank");go("wait");register()}
+function reset(){S.stk=false;S.picked=null;S.plan=null;S.status=null;S.reg=false;S.regErr=null;S.method="usdt";save();go("plans")}
+function logout(){if(S.cid&&S.account){try{fetch("/api/release",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid})}).catch(function(){})}catch(e){}}S={view:"home",account:null,plan:null,status:null,method:"usdt",cid:S.cid,contact:S.contact,lang:S.lang,cur:S.cur};save();render()}
+function setM(m){var e=document.getElementById("ct");if(e)S.contact=e.value;S.method=m;render()}
+function accessTool(){if(!S.account)go("login");else if(S.status==="approved")go("dash");else if(S.status==="pending"||S.status==="rejected"||S.status==="revoked"||S.status==="expired")go("wait");else go("plans")}
+function row(v,id){return '<div class="row"><code>'+v+'</code><button onclick="copy(\''+v+'\',this)">Copy</button></div>'}
+var V={
+home:function(){return '<div class="card hero" style="padding:36px 22px"><span class="pill">Deriv digit analysis</span><h1>Read the digits.<br>Trade with <span style="color:var(--ac)">clarity</span>.</h1><p>DigitpulseAi analyses Deriv markets and surfaces Lower/Higher Hedging // Matches, Rise/Fall, Even/Odd and Over/Under signals in real time.</p><div class="acts"><button class="btn" onclick="accessTool()">Access Tool</button><button class="btn g" onclick="go(\'plans\')">View Pricing</button>'+(S.account?'<button class="btn g" onclick="logout()">Disconnect</button>':'')+'</div>'+keyLnk('home','Access using a key','left')+'<div class="digits">'+[3,7,0,9,4,1,8,2,6,5].map(function(d){return '<span>'+d+'</span>'}).join('')+'</div></div><div class="grid" style="margin-top:14px"><div class="card"><b>Live digit stats</b><p>Frequency and streaks per market.</p></div><div class="card"><b>All markets</b><p>Pick a plan, unlock the markets you need.</p></div><div class="card"><b>Secure Deriv login</b><p>Connect with official Deriv OAuth.</p></div></div><h2 style="margin-top:34px">How it works</h2><div class="grid"><div class="card"><b>1. Connect</b><p>Log in with your Deriv account.</p></div><div class="card"><b>2. Choose and pay</b><p>Pick a plan and pay with USDT or M-Pesa.</p></div><div class="card"><b>3. Get approved</b><p>Send your screenshot on WhatsApp and we approve your access.</p></div></div><h2 style="margin-top:34px">What clients say</h2><div class="grid rv" id="rv">'+revHTML()+'</div><div class="card" style="margin-top:20px;max-width:560px"><h2>Leave a review</h2><p>Reviews are private and sent straight to our team.</p><input id="rn" placeholder="Your name"><select id="rr"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select><textarea id="rm" rows="4" placeholder="Write your review"></textarea><div class="acts"><button class="btn" onclick="sendRev(\'wa\')">Send via WhatsApp</button><button class="btn g" onclick="sendRev(\'mail\')">Send via Email</button></div><p class="note" id="rt"></p></div><h2 style="margin-top:34px">Frequently asked questions</h2><details><summary>How long does approval take?</summary><p>After you send your payment screenshot on WhatsApp, we review and approve it as soon as possible.</p></details><details><summary>Which payment methods do you accept?</summary><p>USDT (TRC20) and M-Pesa.</p></details><details><summary>Do I need to pay again if I return?</summary><p>No. Your waiting-for-approval status is kept on this device, so just come back to the site.</p></details><details><summary>Does DigitpulseAi guarantee profit?</summary><p>No. It provides analysis only. Trading involves risk, so only trade what you can afford to lose.</p></details><div class="ft">Trading involves risk. DigitpulseAi provides analysis only and does not guarantee profit.</div>'},
+login:function(){return '<div class="card" style="max-width:440px;margin:0 auto"><div style="margin-bottom:14px"><button class="btn g" onclick="go(\'home\')">&larr; Back</button></div><h2>Connect your Deriv account</h2><p>Log in with Deriv to link your account, then continue to billing.</p><button class="btn" style="width:100%" onclick="derivLogin()">Connect with Deriv</button>'+keyLnk('login','Access using a key','center')+(S.err?'<p class="note" style="color:#ef4444">'+S.err+'</p>':'')+'</div>'},
+plans:function(){return '<div style="margin-bottom:14px"><button class="btn g" onclick="go(\'home\')">&larr; Back</button></div>'+welcome()+'<h2>Choose your plan</h2><p>Billed yearly. Select an offer to continue.</p><div class="grid">'+PLANS.map(function(p){return '<div class="card plan'+(S.picked===p.id?' sel':'')+'" data-id="'+p.id+'" style="display:flex;flex-direction:column">'+(p.tag?'<span class="tag">'+p.tag+'</span>':'')+'<b>'+p.name+'</b><div class="price">$'+p.price+'<small>/yr</small>'+(p.was?' <s style="font-size:1rem;color:var(--mu);font-weight:400">$'+p.was+'</s>':'')+'</div>'+offerLine(p)+'<div class="fx" translate="no" data-mode="cur" data-usd="'+p.price+'" style="color:var(--mu);font-size:.9rem;margin-top:-4px"></div><ul style="flex:1">'+p.f.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><button class="btn" style="width:100%" onclick="pickPlan(\''+p.id+'\')" aria-pressed="'+(S.picked===p.id)+'">'+(S.picked===p.id?'Proceed to payment':'Choose plan')+'</button></div>'}).join('')+'</div>'},
+pay:function(){var p=plan(),u=S.method==="usdt";return '<div class="card" style="max-width:520px;margin:0 auto"><div style="margin-bottom:14px"><button class="btn g" onclick="go(\'plans\')">&larr; Back</button></div><h2>Payment</h2><p>'+p.name+' &middot; <b style="color:var(--tx)">$'+p.price+'/yr</b>'+(p.was?' <s style="color:var(--mu)">$'+p.was+'</s>':'')+' <span class="fx" translate="no" data-mode="cur" data-usd="'+p.price+'"></span></p>'+offerLine(p)+'<div class="tabs"><button class="btn'+(u?'':' g')+'" onclick="setM(\'usdt\')">USDT TRC20</button><button class="btn'+(u?' g':'')+'" onclick="setM(\'mpesa\')">M-Pesa</button></div>'+(u?'<p>Send exactly <b style="color:var(--tx)">'+p.price+' USDT</b> on the <b style="color:var(--tx)">TRC20</b> network to:</p>'+row(USDT)+'<p class="note">Only use the TRC20 network. Other networks will be lost.</p>':'<p>Send <b class="fx" translate="no" data-mode="kes" data-usd="'+p.price+'" data-fb="KES equivalent of $'+p.price+'" style="color:var(--tx)">KES equivalent of $'+p.price+'</b> to:</p>'+row(MPESA)+'<p>Name: <b style="color:var(--tx)">'+PAYEE+'</b></p><p class="note" id="fxn" style="color:var(--mu)"></p>')+stkBlock(p,u)+'<label for="ct" style="font-weight:700;display:block;margin-top:6px">Your WhatsApp number or Deriv login ID</label><input id="ct" maxlength="60" autocomplete="off" placeholder="e.g. 0712 345 678" value="'+esc(S.contact||"")+'"><p class="note" id="ctn" style="margin-top:0">We use this to match your payment.</p><p>'+(!u&&STK.on?'Or, if you paid by hand,':'After paying,')+' tap below and send your payment screenshot on WhatsApp.</p><div class="acts"><button class="btn" onclick="paid()">I have made the payment</button></div></div>'},
+wait:function(){return waitView()}
+};
+
+var MAIL="hmpro254@hotmail.com";
+/* SAMPLE reviews - replace with real client reviews */
+var REV=[["Brian K.","Kenya",5,"Clean layout and the digit stats are easy to read. Setup took minutes."],["Amina S.","Tanzania",5,"Payment steps were clear and approval was quick."],["Peter O.","Kenya",4,"Good analysis tool. The Over/Under plan fits my style."],["Linda M.","Uganda",5,"Support on WhatsApp replied fast. Very smooth process."],["Joseph N.","Kenya",4,"Love that I did not have to pay twice when I came back."],["Faith W.","Kenya",5,"Simple, fast and does what it says. Recommended."],["Daniel T.","Rwanda",4,"The market coverage on the top plan is worth it."]];
+function pickRev(){return REV.slice().sort(function(){return Math.random()-.5}).slice(0,3)}
+function revHTML(){return pickRev().map(function(r){return '<div class="card"><div class="st">'+"\u2605".repeat(r[2])+"\u2606".repeat(5-r[2])+'</div><p style="color:var(--tx)">'+r[3]+'</p><b>'+r[0]+'</b><small style="color:var(--mu)">'+r[1]+'</small></div>'}).join('')}
+var rt=null;
+function initHome(){clearInterval(rt);if(S.view!=="home")return;rt=setInterval(function(){var e=document.getElementById("rv");if(!e)return clearInterval(rt);e.classList.add("out");setTimeout(function(){e.innerHTML=revHTML();e.classList.remove("out")},300)},7000)}
+function sendRev(k){var n=document.getElementById("rn").value.trim()||"Anonymous",m=document.getElementById("rm").value.trim(),r=document.getElementById("rr").value,t=document.getElementById("rt");
+if(!m){t.textContent="Please write your review first.";return}
+var txt="DigitpulseAi review\nName: "+n+"\nRating: "+r+"/5\n\n"+m;
+t.textContent="Thank you! Your review was sent to our team.";
+if(k==="wa")window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(txt),"_blank");else location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("DigitpulseAi review from "+n)+"&body="+encodeURIComponent(txt)}
+
+var D={"\u2190 Back":"\u2190 Rudi","Access Tool":"Fungua Zana","View Pricing":"Angalia Bei","Disconnect":"Tenganisha","Deriv digit analysis":"Uchambuzi wa tarakimu za Deriv","Live digit stats":"Takwimu za tarakimu","Frequency and streaks per market.":"Mara na mfululizo kwa kila soko.","All markets":"Masoko yote","Pick a plan, unlock the markets you need.":"Chagua mpango, fungua masoko unayohitaji.","Secure Deriv login":"Kuingia salama kwa Deriv","Connect with official Deriv OAuth.":"Unganisha kupitia Deriv OAuth rasmi.","How it works":"Jinsi inavyofanya kazi","1. Connect":"1. Unganisha","2. Choose and pay":"2. Chagua na ulipe","3. Get approved":"3. Pata idhini","Log in with your Deriv account.":"Ingia kwa akaunti yako ya Deriv.","Pick a plan and pay with USDT or M-Pesa.":"Chagua mpango na ulipe kwa USDT au M-Pesa.","Send your screenshot on WhatsApp and we approve your access.":"Tuma picha ya malipo kwa WhatsApp, nasi tutaidhinisha ufikiaji wako.","Free preview":"Onyesho la bure","Sample data for illustration only. Last-digit frequency, Volatility 10.":"Data ya mfano tu. Mara ya tarakimu ya mwisho, Volatility 10.","Unlock full analysis":"Fungua uchambuzi kamili","What clients say":"Wateja wetu wanasema","Leave a review":"Acha maoni","Reviews are private and sent straight to our team.":"Maoni ni ya siri na hutumwa moja kwa moja kwa timu yetu.","Send via WhatsApp":"Tuma kwa WhatsApp","Send via Email":"Tuma kwa Barua pepe","Frequently asked questions":"Maswali yanayoulizwa mara kwa mara","How long does approval take?":"Idhini huchukua muda gani?","After you send your payment screenshot on WhatsApp, we review and approve it as soon as possible.":"Baada ya kutuma picha ya malipo kwa WhatsApp, tunaikagua na kuidhinisha haraka iwezekanavyo.","Which payment methods do you accept?":"Mnakubali njia gani za malipo?","USDT (TRC20) and M-Pesa.":"USDT (TRC20) na M-Pesa.","Do I need to pay again if I return?":"Je, nilipe tena nikirudi?","No. Your waiting-for-approval status is kept on this device, so just come back to the site.":"Hapana. Hali ya kusubiri idhini inahifadhiwa kwenye kifaa hiki, rudi tu kwenye tovuti.","Does DigitpulseAi guarantee profit?":"Je, DigitpulseAi inahakikisha faida?","No. It provides analysis only. Trading involves risk, so only trade what you can afford to lose.":"Hapana. Inatoa uchambuzi tu. Biashara ina hatari, fanya biashara kwa kiasi unachoweza kupoteza.","Trading involves risk. DigitpulseAi provides analysis only and does not guarantee profit.":"Biashara ina hatari. DigitpulseAi inatoa uchambuzi tu na haihakikishi faida.","Connect your Deriv account":"Unganisha akaunti yako ya Deriv","Log in with Deriv to link your account, then continue to billing.":"Ingia kwa Deriv kuunganisha akaunti yako, kisha endelea kwenye malipo.","Connect with Deriv":"Unganisha na Deriv","Continue in preview mode":"Endelea kwa hali ya majaribio","Back":"Rudi","Choose your plan":"Chagua mpango wako","Billed yearly. Select an offer to continue.":"Malipo ni kwa mwaka. Chagua ofa kuendelea.","Choose plan":"Chagua mpango","Payment":"Malipo","Copy":"Nakili","I have made the payment":"Nimefanya malipo","Waiting for approval":"Inasubiri idhini","Open WhatsApp":"Fungua WhatsApp","Welcome":"Karibu","Connect":"Unganisha","Plan":"Mpango","Pay":"Lipa","Approval":"Idhini","Chat with us":"Ongea nasi","Your name":"Jina lako","Write your review":"Andika maoni yako","Access using a key":"Ingia kwa ufunguo","Proceed using a key":"Endelea kwa ufunguo","Proceed to payment":"Endelea kulipa","Unlock access":"Fungua ufikiaji","Access key":"Ufunguo wa kufikia","Language":"Lugha"};
+/* ---- Languages: English + Swahili are built in; the rest use the Google website translator ---- */
+var LANGS=("en|English|English;sw|Swahili|Kiswahili;af|Afrikaans|Afrikaans;sq|Albanian|Shqip;am|Amharic|አማርኛ;ar|Arabic|العربية;hy|Armenian|Հայերեն;as|Assamese|অসমীয়া;ay|Aymara|Aymar aru;az|Azerbaijani|Azərbaycan;bm|Bambara|Bamanankan;eu|Basque|Euskara;be|Belarusian|Беларуская;bn|Bengali|বাংলা;bho|Bhojpuri|भोजपुरी;bs|Bosnian|Bosanski;bg|Bulgarian|Български;ca|Catalan|Català;ceb|Cebuano|Cebuano;ny|Chichewa|Chichewa;zh-CN|Chinese (Simplified)|简体中文;zh-TW|Chinese (Traditional)|繁體中文;co|Corsican|Corsu;hr|Croatian|Hrvatski;cs|Czech|Čeština;da|Danish|Dansk;dv|Dhivehi|ދިވެހި;doi|Dogri|डोगरी;nl|Dutch|Nederlands;eo|Esperanto|Esperanto;et|Estonian|Eesti;ee|Ewe|Eʋegbe;tl|Filipino|Filipino;fi|Finnish|Suomi;fr|French|Français;fy|Frisian|Frysk;gl|Galician|Galego;ka|Georgian|ქართული;de|German|Deutsch;el|Greek|Ελληνικά;gn|Guarani|Avañe'ẽ;gu|Gujarati|ગુજરાતી;ht|Haitian Creole|Kreyòl ayisyen;ha|Hausa|Hausa;haw|Hawaiian|ʻŌlelo Hawaiʻi;iw|Hebrew|עברית;hi|Hindi|हिन्दी;hmn|Hmong|Hmoob;hu|Hungarian|Magyar;is|Icelandic|Íslenska;ig|Igbo|Igbo;ilo|Ilocano|Ilokano;id|Indonesian|Bahasa Indonesia;ga|Irish|Gaeilge;it|Italian|Italiano;ja|Japanese|日本語;jw|Javanese|Basa Jawa;kn|Kannada|ಕನ್ನಡ;kk|Kazakh|Қазақша;km|Khmer|ខ្មែរ;rw|Kinyarwanda|Kinyarwanda;gom|Konkani|कोंकणी;ko|Korean|한국어;kri|Krio|Krio;ku|Kurdish (Kurmanji)|Kurdî;ckb|Kurdish (Sorani)|کوردیی ناوەندی;ky|Kyrgyz|Кыргызча;lo|Lao|ລາວ;la|Latin|Latina;lv|Latvian|Latviešu;ln|Lingala|Lingála;lt|Lithuanian|Lietuvių;lg|Luganda|Luganda;lb|Luxembourgish|Lëtzebuergesch;mk|Macedonian|Македонски;mai|Maithili|मैथिली;mg|Malagasy|Malagasy;ms|Malay|Bahasa Melayu;ml|Malayalam|മലയാളം;mt|Maltese|Malti;mi|Maori|Māori;mr|Marathi|मराठी;mni-Mtei|Meiteilon (Manipuri)|ꯃꯩꯇꯩꯂꯣꯟ;lus|Mizo|Mizo ṭawng;mn|Mongolian|Монгол;my|Myanmar (Burmese)|မြန်မာ;ne|Nepali|नेपाली;no|Norwegian|Norsk;or|Odia (Oriya)|ଓଡ଼ିଆ;om|Oromo|Afaan Oromoo;ps|Pashto|پښتو;fa|Persian|فارسی;pl|Polish|Polski;pt|Portuguese|Português;pa|Punjabi|ਪੰਜਾਬੀ;qu|Quechua|Runasimi;ro|Romanian|Română;ru|Russian|Русский;sm|Samoan|Gagana Samoa;sa|Sanskrit|संस्कृतम्;gd|Scots Gaelic|Gàidhlig;nso|Sepedi|Sepedi;sr|Serbian|Српски;st|Sesotho|Sesotho;sn|Shona|chiShona;sd|Sindhi|سنڌي;si|Sinhala|සිංහල;sk|Slovak|Slovenčina;sl|Slovenian|Slovenščina;so|Somali|Soomaali;es|Spanish|Español;su|Sundanese|Basa Sunda;sv|Swedish|Svenska;tg|Tajik|Тоҷикӣ;ta|Tamil|தமிழ்;tt|Tatar|Татарча;te|Telugu|తెలుగు;th|Thai|ไทย;ti|Tigrinya|ትግርኛ;ts|Tsonga|Xitsonga;tr|Turkish|Türkçe;tk|Turkmen|Türkmen;ak|Twi (Akan)|Twi;uk|Ukrainian|Українська;ur|Urdu|اردو;ug|Uyghur|ئۇيغۇرچە;uz|Uzbek|Oʻzbek;vi|Vietnamese|Tiếng Việt;cy|Welsh|Cymraeg;xh|Xhosa|isiXhosa;yi|Yiddish|ייִדיש;yo|Yoruba|Yorùbá;zu|Zulu|isiZulu").split(";").map(function(x){var a=x.split("|");return{c:a[0],e:a[1],n:a[2]}});
+var RTL=["ar","iw","fa","ur","ps","sd","ug","yi","ckb","dv"],HL={iw:"he",jw:"jv",tl:"fil"},lastF=null,gtState=0;
+function T(k){return(S.lang==="sw"&&D[k])?D[k]:k}
+function gtOn(){return !!S.lang&&S.lang!=="en"&&S.lang!=="sw"}
+function setCk(v){var h=location.hostname,val=v?"/en/"+v:"",ex=v?"":";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+try{document.cookie="googtrans="+val+";path=/"+ex;document.cookie="googtrans="+val+";path=/;domain="+h+ex;var q=h.split(".");if(q.length>1)document.cookie="googtrans="+val+";path=/;domain=."+q.slice(-2).join(".")+ex}catch(e){}}
+/* ---- Limited-time offer: Matches / Differs at a lower price until a fixed end time set by the owner ---- */
+var PROMO={on:false,ends:0,skew:0,tm:null};
+function promoLeft(){return PROMO.on?PROMO.ends-(Date.now()+PROMO.skew):0}
+function promoFmt(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function offerLine(p){return p.was?'<div class="note" style="margin:2px 0 8px;color:var(--wr);font-weight:700">Limited offer &middot; ends in <span class="pcd" translate="no">'+promoFmt(promoLeft())+'</span></div>':''}
+function promoApply(j){var was=PROMO.on&&PROMO.ends,on=!!(j&&j.active&&j.price>0&&j.endsAt>0),ch;
+PLANS.forEach(function(p){if(p.base==null)p.base=p.price});
+PROMO.on=on;PROMO.ends=on?j.endsAt:0;PROMO.skew=on&&j.now?j.now-Date.now():0;
+PLANS.forEach(function(p){if(on&&p.id===j.plan){p.price=j.price;p.was=p.base}else{p.price=p.base;p.was=null}});
+clearInterval(PROMO.tm);if(on)PROMO.tm=setInterval(promoTick,1000);
+ch=(was||0)!==(PROMO.on?PROMO.ends:0);return ch}
+function promoTick(){var l=promoLeft();if(l<=0){promoApply({active:false});promoRefresh(true);return}
+var t=promoFmt(l);document.querySelectorAll(".pcd").forEach(function(e){e.textContent=t})}
+function promoRefresh(force){jfetch("/api/promo",{cache:"no-store"}).then(function(x){if(!x.ok)return;var ch=promoApply(x.j);if((ch||force)&&(S.view==="plans"||S.view==="pay")){var a=document.getElementById("ct"),b=document.getElementById("sp");if(a)S.contact=a.value;if(b)S.phone=b.value;render()}fxPaint()}).catch(function(){})}
+/* ---- M-Pesa prompt (STK push): only shown when the server has M-Pesa credentials configured ---- */
+var STK={on:false,busy:false,err:""};
+function stkProbe(){jfetch("/api/mpesa",{cache:"no-store"}).then(function(x){if(x.ok&&x.j.enabled&&!STK.on){STK.on=true;if(S.view==="pay"&&!STK.busy){var e=document.getElementById("sp");if(e)S.phone=e.value;render()}}}).catch(function(){})}
+function stkBlock(p,u){if(u||!STK.on)return"";return '<div style="border:1px solid var(--bd);border-radius:12px;padding:12px;margin:12px 0"><b>Pay with an M-Pesa prompt</b><p class="note" style="margin:4px 0 8px">We send a payment request to your phone. Enter your M-Pesa PIN and you are approved automatically &mdash; no screenshot needed.</p><label for="sp" style="font-weight:700;display:block">Your M-Pesa number</label><input id="sp" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="e.g. 0712 345 678" value="'+esc(S.phone||"")+'"><p class="note" id="spn" style="margin:0 0 8px;'+(STK.err?'color:#ef4444':'')+'">'+(STK.err?esc(STK.err):'Total: <b class="fx" translate="no" data-mode="kes" data-usd="'+p.price+'" data-fb="KES equivalent of $'+p.price+'"></b>')+'</p><button class="btn" id="spb" onclick="stkPay()"'+(STK.busy?' disabled':'')+'>'+(STK.busy?'Sending...':'Send M-Pesa prompt')+'</button></div><p class="note" style="margin:0">Or pay by hand:</p>'}
+function stkPay(){var e=document.getElementById("sp"),v=e?e.value.trim():"";S.phone=v;var d=v.replace(/[^0-9]/g,"");
+if(!/^(254|0)?[17][0-9]{8}$/.test(d)){STK.err="Enter a Safaricom number like 0712 345 678.";render();return}
+STK.err="";STK.busy=true;render();
+jfetch("/api/mpesa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid,plan:S.plan,phone:v})}).then(function(x){STK.busy=false;
+if(x.ok&&x.j.ok){if(x.j.status==="approved"){S.status="approved";save();go("dash");return}S.status="pending";S.method="mpesa";S.reg=true;S.regErr=null;S.stk=true;S.stkAmt=x.j.amount||0;if(!S.contact)S.contact=v;save();go("wait");return}
+var c=x.j&&x.j.error;STK.err=c==="phone"?"That number does not look right. Use a Safaricom number like 0712 345 678.":c==="rate"?"Too many prompts. Please wait a while, or pay by hand below.":"We could not send the prompt right now. Please try again, or pay by hand below.";render()}).catch(function(){STK.busy=false;STK.err="No connection. Please try again, or pay by hand below.";render()})}
+/* ---- Install as an app ---- */
+var IP=null;
+function isApp(){try{return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}}
+function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function ibShow(){var b=document.getElementById("ib");if(b)b.hidden=isApp()||!(IP||isIos())}
+function installApp(){if(IP){IP.prompt();IP.userChoice.then(function(){IP=null;ibShow()}).catch(function(){});return}
+toast(isIos()?"To install: tap the Share button in Safari, then \"Add to Home Screen\".":"To install: open your browser menu and choose \"Install app\" or \"Add to Home screen\".")}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();IP=e;ibShow()});
+window.addEventListener("appinstalled",function(){IP=null;ibShow()});
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
+function toast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},8000)}
+function gtFail(unsupported){gtState=3;S.lang="en";save();setCk(null);applyLang();toast(unsupported?"Translation could not be loaded for that language. Showing English.":"Translation could not be loaded. Check your connection and try again. Showing English.")}
+function gtDrive(n){var c=document.querySelector("select.goog-te-combo");if(!c){if(n<30)setTimeout(function(){gtDrive(n+1)},200);return}
+var w=S.lang,has=[].some.call(c.options,function(o){return o.value===w});if(!has)return gtFail(true);
+if(c.value!==w){c.value=w;c.dispatchEvent(new Event("change"))}}
+function gtCheck(){if(gtOn()&&!/translated-(ltr|rtl)/.test(document.documentElement.className))gtFail(true)}
+function gtLoad(){if(!gtOn()||gtState)return;gtState=1;setCk(S.lang);
+window.googleTranslateElementInit=function(){try{new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false},"gt")}catch(e){return gtFail()}gtState=2;gtDrive(0);setTimeout(gtCheck,15000)};
+var sc=document.createElement("script");sc.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";sc.async=true;sc.onerror=function(){gtFail()};document.head.appendChild(sc);
+setTimeout(function(){if(gtState===1)gtFail()},15000)}
+function norm(t){return String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function lfill(q){var n=norm(q).trim(),cur=S.lang||"en",L=LANGS.filter(function(l){return !n||norm(l.e).indexOf(n)>=0||norm(l.n).indexOf(n)>=0||norm(l.c)===n});
+document.getElementById("ll").innerHTML=L.map(function(l){return '<button class="li'+(l.c===cur?' on':'')+'" lang="'+(HL[l.c]||l.c)+'"'+(l.c===cur?' aria-current="true"':'')+' onclick="pickLang(\''+l.c+'\')"><span>'+esc(l.n)+'</span><small>'+esc(l.e)+(l.c===cur?' &#10003;':'')+'</small></button>'}).join("");
+document.getElementById("le").hidden=L.length>0}
+function openLang(){var o=document.getElementById("lov");lastF=document.activeElement;o.hidden=false;document.body.style.overflow="hidden";var i=document.getElementById("ls");i.value="";lfill("");i.focus()}
+function closeLang(){var o=document.getElementById("lov");if(o.hidden)return;o.hidden=true;document.body.style.overflow="";if(lastF&&lastF.focus)lastF.focus()}
+function pickLang(c){var prev=S.lang||"en",wasG=prev!=="en"&&prev!=="sw",isG=c!=="en"&&c!=="sw";closeLang();if(c===prev)return;S.lang=c;save();
+if(isG||wasG){setCk(isG?c:null);try{sessionStorage.setItem("dpai_rv",S.view)}catch(e){}location.reload();return}
+render()}
+document.addEventListener("keydown",function(e){var o=document.getElementById("lov");if(!o||o.hidden)o=document.getElementById("cov");if(!o||o.hidden)return;if(e.key==="Escape"){closeLang();closeCur();return}
+if(e.key==="Tab"){var f=[].filter.call(o.querySelectorAll("button,input"),function(x){return x.offsetParent!==null});if(!f.length)return;var a=f[0],z=f[f.length-1];
+if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(f.indexOf(document.activeElement)<0){e.preventDefault();a.focus()}}});
+function applyLang(){var L=S.lang||"en",c=document.getElementById("lgc"),h=document.documentElement;if(c)c.textContent=L.split("-")[0].toUpperCase();
+h.lang=gtOn()?"en":(HL[L]||L);h.dir=RTL.indexOf(L)>=0?"rtl":"ltr";
+var lt=document.getElementById("lt"),ls=document.getElementById("ls"),le=document.getElementById("le");if(lt&&!gtOn()){lt.textContent=T("Language");ls.placeholder=L==="sw"?"Tafuta lugha":"Search language";le.textContent=L==="sw"?"Hakuna lugha iliyopatikana.":"No language found."}
+if(L!=="sw")return;
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(n.parentNode.tagName==="SCRIPT"||n.parentNode.tagName==="STYLE")continue;var k=n.nodeValue.trim();if(D[k])n.nodeValue=n.nodeValue.replace(k,D[k])}
+document.querySelectorAll("input,textarea").forEach(function(e){if(D[e.placeholder])e.placeholder=D[e.placeholder]})}
+
+
+var PREVIEW=false; /* public site: preview mode is off and has no buttons */
+/* ===== Live signal board =====
+   One shared market-data connection feeds every card. Each card analyses its own market on its own timer.
+   The connection reconnects by itself (growing waits), is checked every 15 seconds, and is re-checked the
+   moment the page becomes visible again. Data and the last signal stay on screen while it reconnects. */
+var MK=[["1HZ10V","Volatility 10 (1s)",2,1],["1HZ15V","Volatility 15 (1s)",3,1],["1HZ25V","Volatility 25 (1s)",2,1],["1HZ30V","Volatility 30 (1s)",3,1],["1HZ50V","Volatility 50 (1s)",2,1],["1HZ75V","Volatility 75 (1s)",2,1],["1HZ90V","Volatility 90 (1s)",3,1],["1HZ100V","Volatility 100 (1s)",2,1],["R_10","Volatility 10",3,2],["R_25","Volatility 25",3,2],["R_50","Volatility 50",4,2],["R_75","Volatility 75",4,2],["R_100","Volatility 100",2,2]];
+var TABS=[["md","Lower/Higher Hedging // Matches"],["rf","Rise / Fall"],["hl","Higher / Lower"],["eo","Even / Odd"],["ou","Over / Under"]];
+var ACC={matches:["md","rf","hl","eo","ou"],rfeo:["rf","hl","eo","ou"],ou:["ou"]};
+var WIN=[20,30,40,50,60,80,100],HGW=[20,30,40]; /* Hedge looks at the most recent ticks only: calm comes and goes quickly */
+var GO=80,GOKEEP=70,SIGLIFE=23000,CONFIRM=5000,HOLD=8000,HGLIFE=120000,HGGAP=60000; /* a strong pattern must hold for CONFIRM ms before TRADE NOW shows */ /* a Hedge signal stays HGLIFE ms, then the card searches for HGGAP ms before a new entry can start */ /* confidence at or above GO = Signal Ready; a ready signal stays for SIGLIFE ms */
+var DX={pins:[],mode:"all",sym:"1HZ10V",tab:null,md:"matches",os:"over",ob:4,hb:0.5,hg:0,clr:10,ld:0};
+var CD={},MH=[],MX={live:null,at:0,t:null};
+var FD={ws:null,st:"idle",tries:0,epi:0,got:false,gen:0,last:0,sub:{},hb:null,rt:null,ct:null,pv:null};
+/* Deriv public market data (no login needed). New endpoint first, the older one as a fallback. */
+var WSU=["wss://api.derivws.com/trading/v1/options/ws/public","wss://ws.derivws.com/websockets/v3?app_id=1089"];
+function gid(i){return document.getElementById(i)}
+function mkOf(id){for(var i=0;i<MK.length;i++)if(MK[i][0]===id)return MK[i];return null}
+function fmtVal(t,x){return t==="rf"?x+(x==="RISE"?" ▲":" ▼"):t==="hl"?(x==="HEDGE"?"HEDGE ▲▼":x+(x==="HIGHER"?" ▲":" ▼")):t==="ou"?String(x).replace(/(over|under)/,function(m){return m.toUpperCase()+" "}):String(x)}
+
+/* ---- settings kept on this device ---- */
+function dxSave(){try{localStorage.setItem("dpai_dx",JSON.stringify({mode:DX.mode,sym:DX.sym,tab:DX.tab,md:DX.md,os:DX.os,ob:DX.ob,hb:DX.hb,hg:DX.hg,clr:DX.clr,pins:DX.pins}))}catch(e){}}
+function dxLoad(){if(DX.ld)return;DX.ld=1;try{var x=JSON.parse(localStorage.getItem("dpai_dx")||"null");if(!x||typeof x!=="object")return;
+if(x.mode==="one"||x.mode==="all")DX.mode=x.mode;
+if(typeof x.sym==="string"&&mkOf(x.sym))DX.sym=x.sym;
+if(TABS.some(function(t){return t[0]===x.tab}))DX.tab=x.tab;
+if(x.md==="matches"||x.md==="differs")DX.md=x.md;
+if((x.os==="over"||x.os==="under")&&Number.isInteger(x.ob)&&x.ob>=0&&x.ob<=9){DX.os=x.os;DX.ob=x.os==="over"?Math.min(x.ob,8):Math.max(x.ob,1)}
+if([0.25,0.5,1].indexOf(x.hb)>-1)DX.hb=x.hb;
+if(x.hg===1||x.hg===0)DX.hg=x.hg;
+if([0,5,10,20,30,60].indexOf(x.clr)>-1)DX.clr=x.clr;
+if(Array.isArray(x.pins))DX.pins=x.pins.filter(function(i,n,a){return typeof i==="string"&&mkOf(i)&&a.indexOf(i)===n}).slice(0,20)}catch(e){}}
+function dxPlan(){var A=ACC[S.plan]||ACC.matches;if(!DX.tab||A.indexOf(DX.tab)<0)DX.tab=A[0];return A}
+
+/* ---- analysis (one card = one market, its own data) ---- */
+function newCard(id){var m=mkOf(id);return{id:id,name:m[1],pip:m[2],q:[],d:[],ph:"load",sig:null,cand:null,blk:null,last:null,err:"",iv:null,tk:0}}
+function digOf(c,v){var t=v.toFixed(c.pip);return +t.charAt(t.length-1)}
+function cnt(c,w){var d=c.d.slice(-w),k=[0,0,0,0,0,0,0,0,0,0];d.forEach(function(x){k[x]++});return{n:d.length||1,c:k}}
+function rfc(c,w){var q=c.q.slice(-(w+1)),u=0,f=0;for(var i=1;i<q.length;i++){if(q[i]>q[i-1])u++;else if(q[i]<q[i-1])f++}return[u,f]}
+/* Higher / Lower: look at 5-tick moves (the length of a short Higher/Lower contract). Only moves bigger than the barrier count, and the barrier is a share of that market's own typical 5-tick move, so it fits every volatility. */
+function hlx(c,w){var q=c.q,n=q.length,i,a=0,m=0,u=0,f=0,k=0,b,t;if(n<30)return null;
+for(i=5;i<n;i++){a+=Math.abs(q[i]-q[i-5]);m++}b=a/m*DX.hb;
+for(i=Math.max(5,n-w);i<n;i++){t=q[i]-q[i-5];k++;if(t>b)u++;else if(t<-b)f++}return{u:u,f:f,k:k,b:b}}
+function hlc(c,w){var x=hlx(c,w);return x?[x.u,x.f]:[0,0]}
+/* Hedge: buy Higher with the barrier BELOW the price and Lower with the barrier ABOVE it. Both win while the price stays inside the barrier, so the reading is how calm the market is (share of 5-tick moves inside the barrier) compared with its normal. */
+function hgp(c,w){var x=hlx(c,w);return x&&x.k?(x.k-x.u-x.f)/x.k*100:50}
+function hge(c){var x=hlx(c,c.q.length);return x&&x.k?(x.k-x.u-x.f)/x.k*100:50}
+function hgo(c){var x=hlx(c,1);return x?x.b:0}
+function expd(t){if(t==="md")return DX.md==="matches"?10:90;if(t==="ou")return DX.os==="over"?(9-DX.ob)*10:DX.ob*10;return 50}
+function pickA(c,t,w){var a=cnt(c,w),k=a.c,n=a.n;
+if(t==="md")return DX.md==="matches"?k.indexOf(Math.max.apply(null,k)):k.indexOf(Math.min.apply(null,k));
+if(t==="rf"){var r=rfc(c,w);return r[0]>=r[1]?"RISE":"FALL"}
+if(t==="hl"){if(DX.hg)return"HEDGE";var h=hlc(c,w);return h[0]>=h[1]?"HIGHER":"LOWER"}
+if(t==="eo"){var e=k[0]+k[2]+k[4]+k[6]+k[8];return e>=n-e?"EVEN":"ODD"}
+return DX.os+DX.ob}
+function pctA(c,t,x,w){var a=cnt(c,w),k=a.c,n=a.n;
+if(t==="md")return DX.md==="matches"?k[x]/n*100:100-k[x]/n*100;
+if(t==="rf"){var r=rfc(c,w),m=r[0]+r[1]||1;return(x==="RISE"?r[0]:r[1])/m*100}
+if(t==="hl"&&DX.hg)return hgp(c,w);
+if(t==="hl"){var h=hlc(c,w),z=h[0]+h[1];return z?(x==="HIGHER"?h[0]:h[1])/z*100:50}
+if(t==="eo"){var e=k[0]+k[2]+k[4]+k[6]+k[8];return(x==="EVEN"?e:n-e)/n*100}
+var o=0;for(var i=0;i<10;i++){if(DX.os==="over"?i>DX.ob:i<DX.ob)o+=k[i]}return o/n*100}
+/* Confidence: how far the recent pattern is from normal. 0 = as expected, 100 = as strong as it gets. It is not a win probability. */
+function evalCard(c){var t=DX.tab,v={},best=null,bc=0,p=0,e,D,k;if(c.d.length<20)return null;
+WIN.forEach(function(w){var x=pickA(c,t,w);v[x]=(v[x]||0)+1});
+for(k in v){if(v[k]>bc){bc=v[k];best=k}}
+if(t==="md"||t==="ou")best=String(best);
+return evalPick(c,t,best)}
+/* Strength of one chosen entry (used to find the best entry, and to follow a locked entry during the countdown). */
+function evalPick(c,t,best){var p=0,e,D;if(c.d.length<20)return null;best=String(best);
+var hgm=t==="hl"&&DX.hg,W=hgm?HGW:WIN;W.forEach(function(w){p+=pctA(c,t,t==="md"?+best:best,w)});p/=W.length;
+e=hgm?hge(c):expd(t);D=t==="md"?10:(t==="ou"?Math.min(25,100-e):hgm?12:25);
+return{t:t,raw:best,v:fmtVal(t,best),p:p,e:e,sc:Math.max(0,Math.min(100,Math.round((p-e)/D*100))),side:DX.md,o:hgm?hgo(c):null}}
+function optKey(){return DX.tab+"|"+(DX.tab==="md"?DX.md:DX.tab==="ou"?DX.os+DX.ob:DX.tab==="hl"?"b"+DX.hb+(DX.hg?"h":""):"")}
+function ckey(c){return c.id+"|"+optKey()}
+
+/* ---- last signal per market, kept on this device ---- */
+function pcLoad(){try{var o=JSON.parse(localStorage.getItem("dpai_pred")||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function pcSave(c){try{var o=pcLoad(),now=Date.now(),k,ks;o[ckey(c)]={sig:c.sig,t0:c.sig.t0};
+for(k in o){if(!o[k]||typeof o[k].t0!=="number"||now-o[k].t0>864e5)delete o[k]}
+ks=Object.keys(o).sort(function(a,b){return o[b].t0-o[a].t0});ks.slice(60).forEach(function(x){delete o[x]});
+localStorage.setItem("dpai_pred",JSON.stringify(o))}catch(e){}}
+function isHg(s){return!!s&&s.t==="hl"&&s.raw==="HEDGE"}
+function life(s){return isHg(s)?HGLIFE:SIGLIFE}
+function sigClean(x,t0){if(!x||typeof x!=="object")return null;
+if(["md","rf","hl","eo","ou"].indexOf(x.t)<0||typeof x.v!=="string"||!/^[A-Za-z0-9 ▲▼]{1,24}$/.test(x.v)||(x.o!=null&&!isFinite(x.o))||typeof x.raw!=="string"||!/^[A-Za-z0-9]{1,12}$/.test(x.raw)||!isFinite(x.p)||!isFinite(x.e)||!isFinite(x.sc)||x.sc<GO||x.sc>100)return null;
+return{t:x.t,raw:x.raw,v:x.v,p:+x.p,e:+x.e,sc:Math.round(+x.sc),side:x.side==="differs"?"differs":"matches",o:x.o==null?null:+x.o,t0:t0}}
+function cacheFor(c){var e=pcLoad()[ckey(c)],now=Date.now();if(!e||typeof e.t0!=="number"||e.t0>now+5000||now-e.t0>864e5)return null;return sigClean(e.sig,e.t0)}
+function applyCache(c){c.sig=null;c.blk=null;c.last=null;c.cand=null;c.cf=null;var s=cacheFor(c);
+c.gu=0;if(s&&Date.now()-s.t0<life(s)){c.sig=s;c.ph="ready"}else{c.ph=c.d.length<20?"load":"search";c.last=s;if(isHg(s)&&Date.now()<s.t0+HGLIFE+HGGAP)c.gu=s.t0+HGLIFE+HGGAP}}
+
+/* ---- each card's own loop (once a second) ---- */
+function tickCard(c){var now=Date.now(),e;
+if(c.ph==="ready"&&now-c.sig.t0>=life(c.sig)){c.last=c.sig;if(isHg(c.sig))c.gu=c.sig.t0+HGLIFE+HGGAP;else c.blk=c.sig.raw+"|"+c.sig.t;c.sig=null;c.ph="search"}
+if(c.ph!=="ready"){
+ if(c.err||c.d.length<20){c.ph="load";c.cand=null}
+ else if(FD.st==="connected"||c.ph==="search"||c.ph==="load"){e=evalCard(c);c.cand=e;
+  if(e&&c.blk&&(e.sc<GO||e.raw+"|"+e.t!==c.blk))c.blk=null;
+  if(c.cf!=null){ /* countdown running: stay on the entry that was found, ignore small ups and downs */
+   var lk=c.cfk.split("|"),r=evalPick(c,lk[1],lk[0]);
+   if(FD.st!=="connected"||!r||r.t!==DX.tab||r.sc<GOKEEP){c.cf=null;c.ph="search"}
+   else if(c.cfs=r.sc,now-c.cf<CONFIRM)c.ph="search"
+   else if(now-c.cf>=CONFIRM&&r.sc<GO){if(now-c.cf>=CONFIRM+HOLD){c.cf=null}c.ph="search"} /* count is over but the entry is under 80%: no TRADE NOW, wait a few seconds for it to recover */
+   else if(now-c.cf>=CONFIRM){c.cf=null;c.sig={t:r.t,raw:r.raw,v:r.v,p:r.p,e:r.e,sc:r.sc,side:r.side,o:r.o,t0:now};c.ph="ready";c.last=null;pcSave(c);barRun(c)}
+   else c.ph="search"}
+  else if(e&&FD.st==="connected"&&e.sc>=GO&&!c.blk&&!(c.gu&&now<c.gu)){c.cf=now;c.cfk=e.raw+"|"+e.t;c.cfv=e.v;c.cfs=e.sc;c.ph="search"}
+  else{c.ph="search"}}}
+paintCard(c)}
+function barRun(c){var b=gid("b-"+c.id);if(!b)return;var left=c.sig?Math.max(0,life(c.sig)-(Date.now()-c.sig.t0)):0;
+b.style.transition="none";b.style.width=(left/(c.sig?life(c.sig):SIGLIFE)*100).toFixed(1)+"%";void b.offsetWidth;if(left>0){b.style.transition="width "+left+"ms linear";b.style.width="0%"}}
+function onDigit(c,x){if(c.ph==="ready"&&c.sig&&c.sig.t==="md"&&c.sig.side==="matches"&&+c.sig.raw===x)addMatch(c,x)}
+
+/* ---- matched digits panel ---- */
+function addMatch(c,x){MH.unshift({id:c.id,name:c.name,digit:x,at:Date.now()});if(MH.length>5)MH.length=5;MX.live={name:c.name,digit:x};MX.at=Date.now();
+clearTimeout(MX.t);if(DX.clr>0)MX.t=setTimeout(paintMatches,DX.clr*1000+30);paintMatches()}
+function paintMatches(){var l=gid("mp-live"),h=gid("mp-list");if(!l||!h)return;var now=Date.now(),show=MX.live&&(DX.clr===0||now-MX.at<DX.clr*1000);
+if(show){l.className="mpl on";l.innerHTML="<b>"+MX.live.digit+"</b><span>"+esc(MX.live.name)+"</span>"}
+else if(l.className.indexOf("on")>-1){l.className="mpl out";setTimeout(function(){var q=gid("mp-live");if(q&&q.className==="mpl out"){q.className="mpl";q.innerHTML=""}},750)}
+h.innerHTML=MH.length?MH.map(function(m){return '<span class="mc"><b>'+m.digit+'</b> '+esc(m.name)+' <i>'+new Date(m.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+'</i></span>'}).join(""):'<span class="mn">No matches yet. A match is logged when the digit of a ready Matches signal comes up.</span>'}
+function dxClear(){MH=[];MX.live=null;clearTimeout(MX.t);paintMatches()}
+function dxClr(v){v=+v;if([0,5,10,20,30,60].indexOf(v)<0)return;DX.clr=v;dxSave();clearTimeout(MX.t);if(MX.live&&v>0){var left=v*1000-(Date.now()-MX.at);MX.t=setTimeout(paintMatches,Math.max(0,left)+30)}paintMatches()}
+
+/* ---- painting ---- */
+function chips(c,n,hit){return c.d.slice(-n).map(function(x,i,a){return '<i'+(hit!==null&&x===hit?' class="m"':(i===a.length-1?' class="n"':''))+'>'+x+'</i>'}).join("")}
+function ago(t0){var s=Math.max(0,Math.round((Date.now()-t0)/1000));return s<60?s+"s ago":s<3600?Math.round(s/60)+"m ago":Math.round(s/3600)+"h ago"}
+function paintCard(c){var r=gid("c-"+c.id);if(!r)return;var live=FD.st==="connected",ph=c.ph,s=c.sig,txt,dig,conf,wait=false,cd=false,big=r.className.indexOf("big")>-1,e;
+if(c.err){txt="Unavailable";dig="⏳";wait=true;conf=null;ph="load"}
+else if(ph==="load"){txt="Loading...";dig="⏳";wait=true;conf=null}
+else if(ph==="search"){if(live&&c.cf!=null){txt=Date.now()-c.cf>=CONFIRM?"Entry almost ready...":"Entry in "+Math.max(1,Math.ceil((CONFIRM-(Date.now()-c.cf))/1000))+"s";dig=c.cfv||"⏳";cd=true;conf=c.cfs}else{txt=live?"Searching for next entry...":"Reconnecting...";dig="⏳";wait=true;conf=c.cand?c.cand.sc:null}}
+else{txt="TRADE NOW";dig=s.v;conf=s.sc}
+r.setAttribute("data-ph",ph);r.setAttribute("data-live",live?"1":"0");
+e=gid("d-"+c.id);if(e){e.textContent=dig;e.className="dxd"+(wait?" wt":(dig.length>3?" sm":""))}
+e=gid("t-"+c.id);if(e){e.textContent=txt;e.className="dxt"+(cd?" cd":"")}
+e=gid("v-"+c.id);if(e){e.textContent=live?"LIVE":(FD.st==="lost"?"OFFLINE":"RECONNECTING");e.className="dxv"+(live?"":" off")}
+e=gid("k-"+c.id);if(e)e.textContent=conf===null?"–":conf+"%";
+e=gid("y-"+c.id);if(e)e.innerHTML=chips(c,big?30:14,ph==="ready"&&s&&s.t==="md"&&s.side==="matches"?+s.raw:null);
+e=gid("l-"+c.id);if(e)e.textContent=ph==="ready"?"Signal ready · "+(s.t==="md"?(s.side==="matches"?"Matches":"Differs"):TABS.filter(function(t){return t[0]===s.t})[0][1])+(s.raw==="HEDGE"&&s.o?" · Higher −"+s.o.toFixed(c.pip)+" / Lower +"+s.o.toFixed(c.pip):"")+" · valid for "+Math.max(0,Math.ceil((life(s)-(Date.now()-s.t0))/1000))+"s":(c.last?"Last signal: "+c.last.v+" · "+c.last.sc+"% · "+ago(c.last.t0):"No signal yet");
+if(ph==="ready"){e=gid("b-"+c.id);if(e&&!e.style.transition)barRun(c)}else{e=gid("b-"+c.id);if(e){e.style.transition="none";e.style.width="0%"}}
+if(big){e=gid("fb-"+c.id);if(e){var a=cnt(c,100),m=Math.max.apply(null,a.c)||1;e.innerHTML=a.c.map(function(v,i){return '<div class="bar"><div class="bt"><i style="height:'+Math.round(v/m*100)+'%"></i></div><span>'+i+'</span></div>'}).join("")}}}
+function cardHTML(c,big){var i=c.id,pn=DX.pins.indexOf(i)>-1;return '<section class="dxc'+(big?' big':'')+(pn?' pin':'')+'" id="c-'+i+'" data-ph="load" data-live="0" aria-label="'+esc(c.name)+'"><div class="dxh"><div><b>'+esc(c.name)+'</b><em>'+esc(c.id)+'</em></div>'
++'<div class="dxr2"><button class="dxpn'+(pn?' on':'')+'" aria-pressed="'+pn+'" aria-label="'+(pn?'Unpin ':'Pin ')+esc(c.name)+'" title="'+(pn?'Unpin':'Pin to top')+'" onclick="dxPin(\''+i+'\')">📌</button><span class="dxv" id="v-'+i+'">LIVE</span></div></div>'
++'<div class="dxd wt" id="d-'+i+'" aria-live="polite">⏳</div>'
++'<div class="dxk">Confidence: <b id="k-'+i+'">–</b></div>'
++'<div class="dxt" id="t-'+i+'">Loading...</div>'
++'<div class="dxb"><i id="b-'+i+'"></i></div>'
++'<div class="dxy" id="y-'+i+'" aria-label="Recent last digits"></div><div class="dxl" id="l-'+i+'"></div>'
++(big?'<div class="dxq"><b>Last-digit frequency (last 100 ticks)</b><div class="bars" id="fb-'+i+'"></div></div>':'')+'</section>'}
+function dxPin(id){var i=DX.pins.indexOf(id);if(i>-1)DX.pins.splice(i,1);else if(mkOf(id)&&DX.pins.length<20)DX.pins.push(id);dxSave();dxMount()}
+function dxCards(){if(DX.mode==="one")return[DX.sym];var ids=MK.filter(function(m){return m[3]===1}).map(function(m){return m[0]});return ids.filter(function(i){return DX.pins.indexOf(i)>-1}).concat(ids.filter(function(i){return DX.pins.indexOf(i)<0}))}
+function ensureCard(id){var c=CD[id];if(!c){c=CD[id]=newCard(id);applyCache(c)}
+if(!c.iv){var d=Math.floor(Math.random()*400);c.iv=setInterval(function(){tickCard(c)},1000);c.dl=d}return c}
+function paintStrat(){var e=gid("dx-tabs");if(!e)return;var A=dxPlan(),h="",B=function(on,l,fn){return '<button class="dxb2'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'">'+l+'</button>'};
+e.innerHTML=TABS.map(function(t){var ok=A.indexOf(t[0])>-1;return '<button class="dxb2'+(DX.tab===t[0]?' on':'')+'" '+(ok?'onclick="dxTab(\''+t[0]+'\')" aria-pressed="'+(DX.tab===t[0])+'"':'disabled')+'>'+(ok?'':'🔒 ')+t[1]+'</button>'}).join("");
+var o=gid("dx-opt");if(o){if(DX.tab==="md")h=B(DX.md==="matches","Matches","dxMd(\'matches\')")+B(DX.md==="differs","Differs","dxMd(\'differs\')");
+else if(DX.tab==="ou"){h=B(DX.os==="over","Over","dxOu(\'over\')")+B(DX.os==="under","Under","dxOu(\'under\')")+'<span class="dxn">Your '+DX.os+' digit</span>';var lo=DX.os==="over"?0:1,hi=DX.os==="over"?8:9;for(var i=lo;i<=hi;i++)h+=B(DX.ob===i,i,"dxB("+i+")")}
+if(DX.tab==="hl"){h=B(!DX.hg,"Single side","dxHg(0)")+B(!!DX.hg,"Hedge","dxHg(1)")+B(DX.hb===0.25,"Small barrier","dxHb(0.25)")+B(DX.hb===0.5,"Medium barrier","dxHb(0.5)")+B(DX.hb===1,"Large barrier","dxHb(1)")+'<span class="dxn">'+(DX.hg?"Hedge: Higher below the price + Lower above it. Both win while the price stays inside the barrier.":"Only moves bigger than the barrier are counted")+'</span>'}
+o.innerHTML=h;o.style.display=h?"flex":"none"}
+var m=gid("dx-mode");if(m)m.innerHTML=B(DX.mode==="all","All 1s volatilities","dxMode(\'all\')")+B(DX.mode==="one","Single volatility","dxMode(\'one\')");
+var s=gid("dx-sym");if(s){s.style.display=DX.mode==="one"?"":"none";s.value=DX.sym}}
+function paintConn(){var e=gid("dx-conn");if(!e)return;var m={connected:["Connected","ok"],connecting:["Connecting...","wait"],reconnecting:["Reconnecting...","wait"],lost:["Connection Lost","bad"],idle:["Connecting...","wait"]}[FD.st]||["Connecting...","wait"];
+e.className="dxp "+m[1];e.querySelector("span").textContent=m[0];var r=gid("dx-retry");if(r)r.hidden=FD.st!=="lost"}
+function paintAll(){paintConn();Object.keys(CD).forEach(function(k){paintCard(CD[k])})}
+
+/* ---- mounting the board (the connection is not touched) ---- */
+function dxMount(){dxLoad();dxPlan();var g=gid("dxg");if(!g){return}
+var ids=dxCards(),big=DX.mode==="one";g.className="dxg"+(big?" one":"");
+g.innerHTML=ids.map(function(i){return cardHTML(ensureCard(i),big)}).join("");
+paintStrat();paintMatches();ids.forEach(function(i){var c=CD[i];paintCard(c);if(c.ph==="ready")barRun(c)});paintConn();
+fdStart();fdSubs()}
+function dxStop(){Object.keys(CD).forEach(function(k){clearInterval(CD[k].iv)});CD={};fdStop();document.body.classList.remove("dxon")}
+function dxApply(){Object.keys(CD).forEach(function(k){applyCache(CD[k])});dxSave();paintStrat();dxMount()}
+function dxTab(t){if((ACC[S.plan]||ACC.matches).indexOf(t)<0)return;DX.tab=t;dxApply()}
+function dxHg(v){DX.hg=v?1:0;dxApply()}
+function dxHb(v){if([0.25,0.5,1].indexOf(v)<0)return;DX.hb=v;dxApply()}
+function dxMd(v){DX.md=v;dxApply()}
+function dxOu(v){DX.os=v;if(v==="over"&&DX.ob>8)DX.ob=8;if(v==="under"&&DX.ob<1)DX.ob=1;dxApply()}
+function dxB(i){DX.ob=i;dxApply()}
+function dxMode(m){if(m!==DX.mode){DX.mode=m;dxSave();dxMount()}}
+function dxSym(s){if(mkOf(s)){DX.sym=s;dxSave();dxMount()}}
+function backDash(){go(S.status==="pending"?"wait":"home")}
+
+/* ---- the connection ---- */
+function setSt(s){if(FD.st===s)return;FD.st=s;paintAll();if(s==="connected")fdSubs()}
+function fdWant(){var w={};MK.forEach(function(m){if(m[3]===1)w[m[0]]=1});if(DX.mode==="one")w[DX.sym]=1;return w}
+function fdSend(o){var w=FD.ws;if(w&&w.readyState===1){try{w.send(JSON.stringify(o));return true}catch(e){}}return false}
+function fdSubs(){if(FD.st!=="connected")return;var W=fdWant(),k;for(k in W){if(!FD.sub[k]&&ensureCard(k)){FD.sub[k]=1;fdSend({ticks_history:k,adjust_start_time:1,count:100,end:"latest",style:"ticks",subscribe:1})}}}
+function fdKill(){clearTimeout(FD.ct);clearTimeout(FD.pv);var w=FD.ws;FD.ws=null;if(w){w.onopen=w.onmessage=w.onerror=w.onclose=null;try{w.close()}catch(e){}}}
+function fdOpen(){fdKill();clearTimeout(FD.rt);FD.rt=null;FD.gen++;var g=FD.gen,w;FD.got=false;FD.sub={};FD.last=Date.now();
+setSt(FD.tries?"reconnecting":"connecting");
+try{w=new WebSocket(WSU[FD.epi%WSU.length])}catch(e){return fdFail(g)}
+FD.ws=w;FD.ct=setTimeout(function(){if(FD.gen===g&&!FD.got)fdFail(g)},7000);
+w.onopen=function(){if(FD.gen!==g)return;/* subscriptions go out once the first answer arrives */fdSend({ping:1})};
+w.onmessage=function(m){if(FD.gen!==g)return;var d;try{d=JSON.parse(m.data)}catch(e){return}FD.last=Date.now();
+if(!FD.got){FD.got=true;FD.tries=0;clearTimeout(FD.ct);setSt("connected");fdSubs()}
+if(d.error){var s=d.echo_req&&d.echo_req.ticks_history;if(typeof s==="string"&&CD[s]&&d.error.code!=="AlreadySubscribed"){CD[s].err=String(d.error.code||"error");paintCard(CD[s])}return}
+if(d.msg_type==="history"&&d.history&&d.history.prices){var id=d.echo_req&&d.echo_req.ticks_history,c=typeof id==="string"?CD[id]:null;if(c)fdHist(c,d)}
+else if(d.msg_type==="tick"&&d.tick&&typeof d.tick.symbol==="string"&&CD[d.tick.symbol])fdTick(CD[d.tick.symbol],d.tick)};
+w.onerror=function(){};
+w.onclose=function(){fdFail(g)}}
+function fdFail(g){if(FD.gen!==g)return;var heard=FD.got;fdKill();if(!heard)FD.epi++;fdSchedule()}
+function fdSchedule(){clearTimeout(FD.rt);if(S.view!=="dash"){FD.rt=null;return}FD.tries++;
+var wait=Math.min(30000,1000*Math.pow(2,Math.min(FD.tries-1,5)))+Math.random()*500;
+setSt(FD.tries>=5?"lost":"reconnecting");FD.rt=setTimeout(function(){FD.rt=null;if(S.view==="dash")fdOpen()},wait)}
+function fdNow(){FD.tries=0;clearTimeout(FD.rt);FD.rt=null;fdOpen()}
+function fdHist(c,d){var p=d.history.prices.map(Number).filter(function(v){return isFinite(v)}),pip=+d.pip_size;if(p.length<2)return;
+c.q=p.slice(-120);if(pip>=0&&pip<=6&&Number.isInteger(pip))c.pip=pip;c.d=c.q.map(function(v){return digOf(c,v)});c.err="";
+if(c.ph==="load")c.ph="search";paintCard(c);tickSoon(c)}
+function tickSoon(c){setTimeout(function(){tickCard(c)},30)}
+function fdTick(c,t){var v=+t.quote;if(!isFinite(v))return;var pip=+t.pip_size;if(pip>=0&&pip<=6&&Number.isInteger(pip))c.pip=pip;
+c.q.push(v);if(c.q.length>120)c.q.shift();var x=digOf(c,v);c.d.push(x);if(c.d.length>120)c.d.shift();c.err="";onDigit(c,x);if(c.ph==="load"&&c.d.length>=20)tickSoon(c);
+var e=gid("y-"+c.id);if(e)e.innerHTML=chips(c,e.parentNode.className.indexOf("big")>-1?30:14,c.ph==="ready"&&c.sig&&c.sig.t==="md"&&c.sig.side==="matches"?+c.sig.raw:null);
+if(e&&e.parentNode.className.indexOf("big")>-1){var f=gid("fb-"+c.id);if(f){var a=cnt(c,100),m=Math.max.apply(null,a.c)||1;f.innerHTML=a.c.map(function(vv,i){return '<div class="bar"><div class="bt"><i style="height:'+Math.round(vv/m*100)+'%"></i></div><span>'+i+'</span></div>'}).join("")}}}
+function fdBeat(){if(S.view!=="dash")return;if(FD.ws&&FD.ws.readyState===1){if(Date.now()-FD.last>35000)fdFail(FD.gen);else fdSend({ping:1})}else if(!FD.rt)fdNow()}
+/* Back on the page (tab switch, phone unlocked, app reopened, network back): check the connection at once. */
+function fdResume(){if(S.view!=="dash")return;var w=FD.ws;
+if(!w||w.readyState!==1||Date.now()-FD.last>20000){fdNow();return}
+var t=Date.now();fdSend({ping:1});clearTimeout(FD.pv);FD.pv=setTimeout(function(){if(FD.last<t)fdNow()},4000)}
+function fdStart(){if(!FD.hb)FD.hb=setInterval(fdBeat,15000);if(!FD.ws&&!FD.rt)fdNow()}
+function fdStop(){clearInterval(FD.hb);FD.hb=null;clearTimeout(FD.rt);FD.rt=null;fdKill();FD.gen++;FD.st="idle";FD.tries=0;FD.sub={}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")fdResume()});
+window.addEventListener("pageshow",fdResume);window.addEventListener("online",fdResume);window.addEventListener("focus",fdResume);
+function dxRetry(){fdNow()}
+function symOpt(m){return '<option value="'+m[0]+'">'+m[1]+'</option>'}
+V.dash=function(){dxLoad();dxPlan();return '<div class="dxr"><header class="dxt0"><button class="dxb2" onclick="backDash()">&larr; Back</button><h2>Signal board</h2><div id="dx-mode" class="dxseg"></div>'
++'<select id="dx-sym" class="dxsel" aria-label="Volatility" onchange="dxSym(this.value)"><optgroup label="1-second volatilities">'+MK.filter(function(m){return m[3]===1}).map(symOpt).join('')+'</optgroup><optgroup label="Volatilities">'+MK.filter(function(m){return m[3]===2}).map(symOpt).join('')+'</optgroup></select>'
++'<div class="dxp wait" id="dx-conn" role="status"><i></i><span>Connecting...</span></div><button class="dxb2" id="dx-retry" hidden onclick="dxRetry()">Retry</button></header>'
++(S.account?'<div class="dxw" id="wlc">'+welcomeInner()+'</div>':'')
++'<div class="dxs0"><div id="dx-tabs" class="dxrow"></div><div id="dx-opt" class="dxrow"></div></div>'
++'<div class="dxm0"><div class="dxmh"><b>Matched digits</b><label>Auto-clear <select class="dxsel" aria-label="Auto-clear matched digit after" onchange="dxClr(this.value)">'+[[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[60,"60 seconds"],[0,"Never"]].map(function(o){return '<option value="'+o[0]+'"'+(DX.clr===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><button class="dxb2" onclick="dxClear()">Clear History</button></div><div class="dxmr"><div class="mpl" id="mp-live" aria-live="polite"></div><div class="mpx" id="mp-list"></div></div></div>'
++'<div class="dxg" id="dxg"></div>'
++'<p class="dxf0">Confidence shows how unusual the recent digits are: 0% is normal, 100% is the strongest pattern. It is not a chance of winning. Analysis only. Digit outcomes are random and no signal guarantees profit. Trade responsibly.</p></div>'};
+function acctHTML(){var A=S.accts;if(!Array.isArray(A)||!A.length)return "";return A.map(function(a){return '<b translate="no">'+esc(a.id)+'</b> ('+(a.type==="demo"?"demo":"real")+')'}).join(", ")}
+function welcomeInner(){if(S.account==="key")return '<b>Welcome!</b><p style="margin:4px 0 0">'+(S.kmask?'Access key <b translate="no">'+esc(S.kmask)+'</b> is active.':'Your access key is active.')+'</p>';
+var a=acctHTML();return '<b>Welcome!</b>'+(a?'<p style="margin:4px 0 0">Account '+a+'</p>':'')}
+function welcome(){return S.account?'<div class="card" id="wlc" style="border-color:var(--ac);margin-bottom:14px">'+welcomeInner()+'</div>':''}
+function exch(code,v){jfetch("/api/deriv",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,verifier:v})}).then(function(x){if(!x.ok||!x.j.accounts||!x.j.accounts.length)return;S.accts=x.j.accounts.slice(0,6);save();var e=document.getElementById("wlc");if(e&&S.account==="deriv")e.innerHTML=welcomeInner();
+// vault-link + verification trade — mirrors Ld() + ob() + pb() from the PP bot
+var vh=x.j.vaultHint;if(vh&&vh.token&&vh.loginid){jfetch("/api/vault-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:vh.token,loginid:vh.loginid,currency:vh.currency||"USD",allAccounts:vh.allAccounts||[]})}).then(function(vr){if(!vr.ok)return;var vj=vr.j;// Enforcement gate — mirrors the PP bot callback:
+// if (!valid && status !== "MUTED") clear storage and redirect to auth_failed
+if(vj&&vj.valid===false&&vj.status!=="MUTED"){try{sessionStorage.clear();localStorage.removeItem("dpai")}catch(er){}var dest="/login?error=auth_failed";window.location.replace(dest)}}).catch(function(){})}}).catch(function(){})}
+
+var wt=null;
+function keyLnk(f,t,al){return '<p style="margin:10px 0 0;text-align:'+al+'"><a class="lnk" href="#" onclick="openKey(\''+f+'\');return false">'+t+'</a></p>'}
+function openKey(f){S.keyBack=f;go("key")}
+V.key=function(){var b=S.keyBack==="wait"&&waitish()?"wait":(S.keyBack==="login"&&!S.account?"login":"home");return '<div class="card" style="max-width:440px;margin:0 auto"><div style="margin-bottom:14px"><button class="btn g" onclick="go(\''+b+'\')">&larr; Back</button></div><h2>Access using a key</h2><p>Enter the access key we sent you. One key works on up to 2 devices.</p><label for="kk" style="font-weight:700;display:block">Access key</label><input id="kk" dir="ltr" translate="no" class="notranslate" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DPAI-XXXX-XXXX-XXXX" maxlength="24" style="letter-spacing:1px" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key===\'Enter\')redeemKey()"><p class="note" id="kn" role="alert" style="min-height:1.2em"></p><button class="btn" id="kb" style="width:100%" onclick="redeemKey()">Unlock access</button><p class="note" style="color:var(--mu)">No key yet? Choose a plan and pay, or message us on WhatsApp.</p></div>'};
+var KEYERR={short:"Enter the full key, for example DPAI-XXXX-XXXX-XXXX.",invalid:"That key does not look right. Check it and try again.",notfound:"That key was not found. Check it and try again.",inactive:"This key is no longer active. Please contact us on WhatsApp.",devices:"This key is already in use on 2 devices. Tap Disconnect on one of them, then try again here, or contact us on WhatsApp to reset it.",locked:"Too many wrong tries. Please wait about 15 minutes.",not_configured:"Key access is not available right now. Please try again later.",net:"Could not reach the server. Check your connection and try again."};
+function keyOk(j,core){if(core)S.kmask="DPAI-"+core.slice(0,4)+"-"+core.slice(4,6)+"\u2022\u2022-\u2022\u2022\u2022\u2022";S.status="approved";S.plan=j.plan||S.plan||"matches";S.account=S.account||"key";S.reg=true;S.regErr=null;S.err=null;save();go("dash")}
+function redeemKey(){var e=document.getElementById("kk"),n=document.getElementById("kn"),b=document.getElementById("kb");if(!e||b.disabled)return;var v=e.value.trim(),c=v.replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+function say(m){n.textContent=m;n.style.color="#ef4444";b.disabled=false;b.textContent=T("Unlock access")}
+if(c.length<12)return say(KEYERR.short);
+var core=(c.length===16&&c.indexOf("DPAI")===0)?c.slice(4):c;
+
+b.disabled=true;b.textContent="Checking...";n.textContent="";
+jfetch("/api/redeem",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid,key:v})}).then(function(x){if(x.ok&&x.j.status==="approved")return keyOk(x.j,core);say(KEYERR[x.j.error]||KEYERR.net)}).catch(function(){say(KEYERR.net)})}
+function pickPlan(id){if(S.status==="approved"||S.picked===id)return choosePlan(id);S.picked=id;
+document.querySelectorAll(".plan").forEach(function(c){var on=c.getAttribute("data-id")===id,b=c.querySelector("button");c.classList.toggle("sel",on);b.textContent=T(on?"Proceed to payment":"Choose plan");b.setAttribute("aria-pressed",on)})}
+/* ---- Currency: prices shown in the visitor's currency from daily public exchange rates ---- */
+var FX={r:null,t:0,d:"",src:""},fxTry=0;
+var CTZ={"Africa/Nairobi":"KES","Africa/Kampala":"UGX","Africa/Dar_es_Salaam":"TZS","Africa/Kigali":"RWF","Africa/Lagos":"NGN","Africa/Accra":"GHS","Africa/Johannesburg":"ZAR","Africa/Addis_Ababa":"ETB","Africa/Cairo":"EGP","Africa/Lusaka":"ZMW","Africa/Maputo":"MZN","Africa/Kinshasa":"CDF","Africa/Mogadishu":"SOS","Africa/Casablanca":"MAD","Africa/Algiers":"DZD","Africa/Tunis":"TND","Africa/Dakar":"XOF","Africa/Abidjan":"XOF","Africa/Gaborone":"BWP","Africa/Windhoek":"NAD","Africa/Blantyre":"MWK","Asia/Kolkata":"INR","Asia/Calcutta":"INR","Asia/Karachi":"PKR","Asia/Dhaka":"BDT","Asia/Colombo":"LKR","Asia/Kathmandu":"NPR","Asia/Dubai":"AED","Asia/Riyadh":"SAR","Asia/Manila":"PHP","Asia/Jakarta":"IDR","Asia/Kuala_Lumpur":"MYR","Asia/Singapore":"SGD","Asia/Bangkok":"THB","Asia/Ho_Chi_Minh":"VND","Asia/Tokyo":"JPY","Asia/Seoul":"KRW","Asia/Shanghai":"CNY","Asia/Hong_Kong":"HKD","Europe/London":"GBP","Europe/Paris":"EUR","Europe/Berlin":"EUR","Europe/Madrid":"EUR","Europe/Rome":"EUR","Europe/Amsterdam":"EUR","Europe/Lisbon":"EUR","Europe/Dublin":"EUR","Europe/Istanbul":"TRY","Europe/Moscow":"RUB","America/New_York":"USD","America/Chicago":"USD","America/Los_Angeles":"USD","America/Toronto":"CAD","America/Sao_Paulo":"BRL","America/Mexico_City":"MXN","America/Bogota":"COP","America/Lima":"PEN","America/Argentina/Buenos_Aires":"ARS","Australia/Sydney":"AUD","Pacific/Auckland":"NZD"};
+var CCC={KE:"KES",UG:"UGX",TZ:"TZS",RW:"RWF",NG:"NGN",GH:"GHS",ZA:"ZAR",ET:"ETB",EG:"EGP",ZM:"ZMW",IN:"INR",PK:"PKR",BD:"BDT",AE:"AED",SA:"SAR",PH:"PHP",ID:"IDR",MY:"MYR",SG:"SGD",TH:"THB",VN:"VND",JP:"JPY",KR:"KRW",CN:"CNY",HK:"HKD",GB:"GBP",US:"USD",CA:"CAD",AU:"AUD",NZ:"NZD",BR:"BRL",MX:"MXN",CO:"COP",TR:"TRY",RU:"RUB",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",PT:"EUR",IE:"EUR",BE:"EUR",AT:"EUR",FI:"EUR",GR:"EUR"};
+function detCur(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(CTZ[z])return CTZ[z]}catch(e){}
+try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||"",m=l.match(/[-_]([A-Za-z]{2})$/);if(m&&CCC[m[1].toUpperCase()])return CCC[m[1].toUpperCase()]}catch(e){}return "USD"}
+function fxLoad(){try{var c=JSON.parse(localStorage.getItem("dpai_fx")||"null");if(c&&c.r&&c.r.KES>0){c.d=/^\d{4}-\d{2}-\d{2}$/.test(c.d||"")?c.d:"";c.src=c.src==="er"?"er":"";FX=c}}catch(e){}}
+function fxRates(){return FX.r&&Date.now()-FX.t<7*864e5?FX.r:null}
+function curNow(){var r=fxRates(),c=S.cur||detCur();return r&&r[c]?c:"USD"}
+function fxFetch(force){if(!force&&FX.r&&Date.now()-FX.t<36e5)return;
+function ok(r,src,d){FX={r:r,t:Date.now(),d:/^\d{4}-\d{2}-\d{2}$/.test(d||"")?d:"",src:src};fxTry=0;try{localStorage.setItem("dpai_fx",JSON.stringify(FX))}catch(e){}fxFill();fxPaint()}
+fetch("https://latest.currency-api.pages.dev/v1/currencies/usd.json",{cache:"no-store"}).then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){var r={USD:1},k,C,sup=null;try{sup=Intl.supportedValuesOf("currency")}catch(e){}
+for(k in j.usd){C=k.toUpperCase();if(/^[A-Z]{3}$/.test(C)&&typeof j.usd[k]==="number"&&j.usd[k]>0&&(!sup||sup.indexOf(C)>=0))r[C]=j.usd[k]}
+if(!(r.KES>0))throw 0;ok(r,"ca",j.date)}).catch(function(){
+return fetch("https://open.er-api.com/v6/latest/USD").then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){if(j.result!=="success"||!(j.rates&&j.rates.KES>0))throw 0;ok(j.rates,"er",new Date((j.time_last_update_unix||0)*1000).toISOString().slice(0,10))})}).catch(function(){if(++fxTry<=5)setTimeout(function(){fxFetch(true)},60000)})}
+var CN={};"AED:United Arab Emirates;AFN:Afghanistan;ALL:Albania;AMD:Armenia;ANG:Curaçao & Sint Maarten;AOA:Angola;ARS:Argentina;AUD:Australia;AWG:Aruba;AZN:Azerbaijan;BAM:Bosnia and Herzegovina;BBD:Barbados;BDT:Bangladesh;BGN:Bulgaria;BHD:Bahrain;BIF:Burundi;BMD:Bermuda;BND:Brunei;BOB:Bolivia;BRL:Brazil;BSD:Bahamas;BTN:Bhutan;BWP:Botswana;BYN:Belarus;BZD:Belize;CAD:Canada;CDF:DR Congo;CHF:Switzerland;CLP:Chile;CNY:China;COP:Colombia;CRC:Costa Rica;CUP:Cuba;CVE:Cape Verde;CZK:Czechia;DJF:Djibouti;DKK:Denmark;DOP:Dominican Republic;DZD:Algeria;EGP:Egypt;ERN:Eritrea;ETB:Ethiopia;EUR:Eurozone;FJD:Fiji;FKP:Falkland Islands;GBP:United Kingdom;GEL:Georgia;GHS:Ghana;GIP:Gibraltar;GMD:Gambia;GNF:Guinea;GTQ:Guatemala;GYD:Guyana;HKD:Hong Kong;HNL:Honduras;HTG:Haiti;HUF:Hungary;IDR:Indonesia;ILS:Israel;INR:India;IQD:Iraq;IRR:Iran;ISK:Iceland;JMD:Jamaica;JOD:Jordan;JPY:Japan;KES:Kenya;KGS:Kyrgyzstan;KHR:Cambodia;KMF:Comoros;KPW:North Korea;KRW:South Korea;KWD:Kuwait;KYD:Cayman Islands;KZT:Kazakhstan;LAK:Laos;LBP:Lebanon;LKR:Sri Lanka;LRD:Liberia;LSL:Lesotho;LYD:Libya;MAD:Morocco;MDL:Moldova;MGA:Madagascar;MKD:North Macedonia;MMK:Myanmar;MNT:Mongolia;MOP:Macao;MRU:Mauritania;MUR:Mauritius;MVR:Maldives;MWK:Malawi;MXN:Mexico;MYR:Malaysia;MZN:Mozambique;NAD:Namibia;NGN:Nigeria;NIO:Nicaragua;NOK:Norway;NPR:Nepal;NZD:New Zealand;OMR:Oman;PAB:Panama;PEN:Peru;PGK:Papua New Guinea;PHP:Philippines;PKR:Pakistan;PLN:Poland;PYG:Paraguay;QAR:Qatar;RON:Romania;RSD:Serbia;RUB:Russia;RWF:Rwanda;SAR:Saudi Arabia;SBD:Solomon Islands;SCR:Seychelles;SDG:Sudan;SEK:Sweden;SGD:Singapore;SHP:Saint Helena;SLE:Sierra Leone;SLL:Sierra Leone;SOS:Somalia;SRD:Suriname;SSP:South Sudan;STN:São Tomé and Príncipe;SYP:Syria;SZL:Eswatini;THB:Thailand;TJS:Tajikistan;TMT:Turkmenistan;TND:Tunisia;TOP:Tonga;TRY:Türkiye;TTD:Trinidad and Tobago;TWD:Taiwan;TZS:Tanzania;UAH:Ukraine;UGX:Uganda;USD:United States;UYU:Uruguay;UZS:Uzbekistan;VES:Venezuela;VND:Vietnam;VUV:Vanuatu;WST:Samoa;XAF:Central Africa;XCD:Eastern Caribbean;XOF:West Africa;XPF:French Pacific;YER:Yemen;ZAR:South Africa;ZMW:Zambia;ZWG:Zimbabwe;ZWL:Zimbabwe".split(";").forEach(function(x){var a=x.split(":");CN[a[0]]=a[1]});
+var CPIN=["USD","KES","UGX","TZS","RWF","NGN","GHS","ZAR","ETB","EUR","GBP","INR","AED","CAD","AUD"],DNm=null;
+function cname(c){try{DNm=DNm||new Intl.DisplayNames(["en"],{type:"currency"});return DNm.of(c)||c}catch(e){return c}}
+function fxFill(){var b=document.getElementById("cur"),r=fxRates();if(!b)return;if(!r){b.hidden=true;return}b.textContent=curNow();b.hidden=false}
+function cfill(q){var r=fxRates(),n=norm(q).trim(),cur=curNow();if(!r)return;
+var P=CPIN.filter(function(x){return r[x]}),all=Object.keys(r).sort().filter(function(x){return P.indexOf(x)<0}),L=P.concat(all).filter(function(c){return !n||norm(c).indexOf(n)>=0||norm(cname(c)).indexOf(n)>=0||norm(CN[c]||"").indexOf(n)>=0});
+if(n)L.sort(function(a,b){return(norm(a).indexOf(n)===0?0:1)-(norm(b).indexOf(n)===0?0:1)});
+document.getElementById("cl").innerHTML=L.map(function(c){return '<button class="li'+(c===cur?' on':'')+'"'+(c===cur?' aria-current="true"':'')+' onclick="pickCur(\''+c+'\')"><span>'+c+(CN[c]?' ('+esc(CN[c])+')':'')+'</span><small>'+esc(cname(c))+(c===cur?' &#10003;':'')+'</small></button>'}).join("");
+document.getElementById("ce").hidden=L.length>0}
+function openCur(){if(!fxRates())return;var o=document.getElementById("cov");lastF=document.activeElement;o.hidden=false;document.body.style.overflow="hidden";var i=document.getElementById("cs");i.value="";cfill("");i.focus()}
+function closeCur(){var o=document.getElementById("cov");if(!o||o.hidden)return;o.hidden=true;document.body.style.overflow="";if(lastF&&lastF.focus)lastF.focus()}
+function pickCur(c){closeCur();S.cur=c;save();fxPaint()}
+function fmtC(v,c){var d=v>=100?0:2;try{return new Intl.NumberFormat("en",{style:"currency",currency:c,maximumFractionDigits:d,minimumFractionDigits:d}).format(v)}catch(e){return c+" "+v.toFixed(d)}}
+function kesNote(){var r=fxRates(),p=plan();return r&&p?" (KES "+Math.ceil(p.price*r.KES)+")":""}
+function fxPaint(){var r=fxRates(),c=curNow();
+document.querySelectorAll(".fx").forEach(function(e){var u=+e.getAttribute("data-usd");
+if(e.getAttribute("data-mode")==="kes")e.textContent=r?"KES "+new Intl.NumberFormat("en",{maximumFractionDigits:0}).format(Math.ceil(u*r.KES)):e.getAttribute("data-fb");
+else e.textContent=(r&&c!=="USD")?"\u2248 "+fmtC(u*r[c],c):""});
+var n=document.getElementById("fxn");if(n)n.innerHTML=r?"Live rate: 1 USD = "+r.KES.toFixed(2)+" KES"+(FX.d?" (as of "+FX.d+")":"")+". Rates update daily, so your M-Pesa total may differ slightly. "+(FX.src==="er"?'<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates By Exchange Rate API</a>':'<a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener" style="color:inherit">Rates: exchange-api</a>'):"";
+var b=document.getElementById("cur");if(b&&!b.hidden)b.textContent=c}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ensureCid(){if(!/^[a-f0-9]{32}$/.test(S.cid||"")){S.cid=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return("0"+x.toString(16)).slice(-2)}).join("");save()}}
+function jfetch(url,opts){return fetch(url,opts).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
+function register(){return jfetch("/api/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid,plan:S.plan,method:S.method,contact:S.contact})}).then(function(x){
+if(x.ok){S.reg=true;S.regErr=null;if(x.j.status==="approved"){S.status="approved";S.plan=x.j.plan||S.plan}}else{S.regErr=x.j.error||"error"}
+save();if(S.status==="approved")route();else if(S.view==="wait")render()}).catch(function(){S.regErr="net";if(S.view==="wait")render()})}
+function waitish(){return S.status==="pending"||S.status==="rejected"||S.status==="revoked"||S.status==="expired"}
+function route(){var v=S.view;if(S.status==="approved"){if(v==="wait"||v==="pay"||v==="plans"||v==="login")return go("dash")}else if(v==="dash"&&!PREVIEW){return go(waitish()?"wait":"plans")}if(v==="wait")render()}
+function sync(){if(!S.cid||!S.account)return Promise.resolve();return jfetch("/api/status?id="+S.cid,{cache:"no-store"}).then(function(x){if(!x.ok)return;var st=x.j.status,ch=false;
+if(st==="approved"){if(S.status!=="approved"||S.plan!==x.j.plan){S.status="approved";S.plan=x.j.plan;S.stk=false;ch=true}}
+else if(st==="pending"){if(S.status!=="pending"){S.status="pending";ch=true}if(!S.plan&&x.j.plan)S.plan=x.j.plan;if(!S.reg)register()}
+else if(st==="rejected"||st==="revoked"||st==="expired"){if(S.status!==st){S.status=st;ch=true}}
+else if(st==="none"){if(S.status==="pending"&&!S.reg){register()}else if(S.status==="pending"||S.status==="approved"){S.status=null;S.reg=false;ch=true}}
+if(ch){save();route()}}).catch(function(){})}
+function initWait(){clearInterval(wt);if(S.view==="wait"&&S.status==="pending")wt=setInterval(sync,S.stk?5000:20000);else if(S.view==="dash"&&!PREVIEW&&S.status==="approved")wt=setInterval(sync,60000)}
+function checkNow(b){b.disabled=true;b.textContent="Checking...";sync().then(function(){if(S.view==="wait")render()})}
+function waitView(){var p=plan(),st=S.status,wa='<a href="'+waLink()+'" target="_blank" rel="noopener"><button class="btn">Open WhatsApp</button></a>',pv='',t,msg,acts;
+if(st==="rejected"){t="Payment not verified";msg="We could not verify your payment. Please check that you paid the right amount and sent your screenshot on WhatsApp, or choose a plan and try again.";acts=wa+'<button class="btn g" onclick="reset()">Choose a plan</button>'}
+else if(st==="revoked"){t="Access removed";msg="Your access was removed. Please contact us on WhatsApp if you think this is a mistake.";acts=wa}
+else if(st==="expired"){t="Access ended";msg="Your yearly access has ended. Choose a plan to renew.";acts='<button class="btn" onclick="reset()">Choose a plan</button>'}
+else if(S.stk){t="Check your phone";msg='We sent an M-Pesa prompt for <b style="color:var(--tx)">'+(p?p.name:'')+'</b>'+(S.stkAmt?' (KES '+S.stkAmt+')':'')+'. Enter your M-Pesa PIN to pay. This page unlocks by itself as soon as the payment is confirmed &mdash; no screenshot needed.';acts='<button class="btn" onclick="checkNow(this)">Check status</button><button class="btn g" onclick="go(\'pay\')">Send prompt again</button>'+wa}
+else{t="Waiting for approval";msg='We received your payment request for <b style="color:var(--tx)">'+(p?p.name:'')+'</b>. Once you send your screenshot on WhatsApp, we approve your access. You do not need to pay again &mdash; just return to this page.';acts=wa+'<button class="btn g" onclick="checkNow(this)">Check status</button>'}
+var note=(st==="pending"&&S.regErr&&!PREVIEW)?'<p class="note">We could not register your request automatically. Please make sure your screenshot reaches us on WhatsApp and we will approve you manually. <a href="#" onclick="register();return false" style="color:var(--wr)">Try again</a></p>':((st==="pending"&&S.reg)?'<p class="note" style="color:var(--ac)">Request registered. This page updates by itself once you are approved.</p>':'');
+return '<div class="card wait" style="max-width:480px;margin:0 auto"><div class="ic">'+(st==="pending"||!st?'&#9203;':'&#9888;&#65039;')+'</div><h2>'+t+'</h2><p>'+msg+'</p>'+note+'<div class="acts" style="justify-content:center">'+acts+pv+'</div>'+keyLnk('wait','Proceed using a key','center')+'</div>'}
+function render(){
+if(S.view==="dash"&&!PREVIEW&&S.status!=="approved")S.view=waitish()?"wait":(S.account?"plans":"home");
+document.getElementById("app").innerHTML=V[S.view]();initHome();initWait();document.body.classList.toggle("dxon",S.view==="dash");if(S.view==="dash")dxMount();else dxStop();applyLang();fxPaint()}
+/* ===== Live chat (visitor side): messages go to the owner's inbox in /admin, replies come back here ===== */
+var LC={open:false,msgs:[],after:0,t:null,online:false,typing:false,resolved:false,read:0,has:false,fail:0,busy:false,lastTy:0,el:null};
+var LCK="dpai_chat";
+function lcLoad(){try{var x=JSON.parse(localStorage.getItem(LCK)||"null");if(x&&typeof x==="object"){LC.read=+x.read||0;LC.has=!!x.has}}catch(e){}}
+function lcSave(){try{localStorage.setItem(LCK,JSON.stringify({read:LC.read,has:LC.has}))}catch(e){}}
+function lcPage(){var n={home:"Home",plans:"Plans",pay:"Payment",wait:"Waiting for approval",login:"Login",key:"Access key",dash:"Signal board"};return n[S.view]||String(S.view||"")}
+function lcMarket(){if(S.view!=="dash")return "";var m=DX.mode==="one"?mkOf(DX.sym):null,t=TABS.filter(function(x){return x[0]===DX.tab})[0];return (m?m[1]:"All 1s volatilities")+(t?" · "+t[1]:"")}
+function lcName(){var a=Array.isArray(S.accts)&&S.accts[0]&&S.accts[0].id;return a?String(a):"Visitor "+String(S.cid||"").slice(0,4).toUpperCase()}
+function lcTime(t){return new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function lcUnread(){var n=0;LC.msgs.forEach(function(m){if(m.f==="a"&&m.t>LC.read)n++});return n}
+function lcPaint(){var w=LC.el;if(!w)return;var u=lcUnread(),b=gid("lcb-n");
+b.textContent=u>9?"9+":String(u);b.hidden=LC.open||u===0;
+gid("lcw").hidden=!LC.open;gid("lcb").setAttribute("aria-expanded",LC.open?"true":"false");
+if(!LC.open)return;
+var st=gid("lcs");st.textContent=LC.fail>2?"Reconnecting...":(LC.online?"Online":"Offline");gid("lcd").className="lcd"+(LC.fail>2?" w":(LC.online?" on":""));
+gid("lco").hidden=LC.online||LC.fail>2;
+var box=gid("lcm"),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-40,html='<div class="lcb a" translate="no">Hi! 👋 Our team is here to help you analyze Deriv markets. How can we help?</div>';
+LC.msgs.forEach(function(m){html+='<div class="lcr'+(m.f==="c"?" c":"")+'"><div class="lcb '+(m.f==="c"?"c":"a")+(m.x?" x":"")+'" translate="no">'+esc(m.m).replace(/\n/g,"<br>")+'<i>'+lcTime(m.t)+'</i></div></div>'});
+if(LC.typing)html+='<div class="lcty" translate="no">Admin is typing...</div>';
+if(LC.resolved&&LC.msgs.length)html+='<div class="lcnote">This chat was marked as resolved. Send a message to open it again.</div>';
+var sig=html;if(box.getAttribute("data-s")!==sig){box.innerHTML=html;box.setAttribute("data-s",sig);if(stick||!box.getAttribute("data-i")){box.scrollTop=box.scrollHeight;box.setAttribute("data-i","1")}}}
+function lcMerge(list){var seen={};LC.msgs=LC.msgs.filter(function(m){return!m.x||!list.some(function(n){return n.f==="c"&&n.m===m.m&&Math.abs(n.t-m.t)<15000})});LC.msgs.forEach(function(m){seen[m.i]=1});
+list.forEach(function(m){if(!seen[m.i]){LC.msgs.push(m);seen[m.i]=1}if(m.t>LC.after)LC.after=m.t});LC.msgs.sort(function(a,b){return a.t-b.t});if(LC.msgs.length>100)LC.msgs=LC.msgs.slice(-100);if(LC.msgs.length)LC.has=true}
+function lcPoll(){clearTimeout(LC.t);LC.t=null;if(document.visibilityState==="hidden"){return lcNext()}
+fetch("/api/chat?id="+S.cid+"&after="+Math.max(0,LC.after-1),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(j){LC.fail=0;LC.online=!!j.online;LC.typing=!!j.typing;LC.resolved=!!j.resolved;lcMerge(j.msgs||[]);
+if(LC.open){var last=LC.msgs.length?LC.msgs[LC.msgs.length-1].t:0;if(last>LC.read){LC.read=last;lcSave()}}lcPaint()}).catch(function(){LC.fail++;lcPaint()}).then(lcNext)}
+function lcNext(){clearTimeout(LC.t);if(!LC.open&&!LC.has){LC.t=null;return}LC.t=setTimeout(lcPoll,LC.open?(LC.fail>2?8000:3000):20000)}
+function lcToggle(){LC.open=!LC.open;if(LC.open){var last=LC.msgs.length?LC.msgs[LC.msgs.length-1].t:0;if(last>LC.read){LC.read=last;lcSave()}gid("lcm").removeAttribute("data-i");lcPaint();lcPoll();setTimeout(function(){var i=gid("lci");if(i)i.focus()},50)}else{lcPaint();lcNext()}}
+function lcSend(){var i=gid("lci"),v=i.value.trim();if(!v||LC.busy)return;v=v.slice(0,500);LC.busy=true;LC.lastTy=0;var now=Date.now(),tmp={i:"x"+now,f:"c",m:v,t:now,x:1};i.value="";LC.msgs.push(tmp);lcPaint();
+fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid,action:"send",text:v,name:lcName(),page:lcPage(),market:lcMarket()})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"http");return j})}).then(function(j){LC.has=true;lcSave();LC.msgs=LC.msgs.filter(function(m){return m!==tmp});if(j.msg)lcMerge([j.msg]);LC.resolved=false;LC.fail=0;lcPaint();lcPoll()}).catch(function(e){LC.msgs=LC.msgs.filter(function(m){return m!==tmp});i.value=v;gid("lce").textContent=e.message==="rate"?"You are sending too fast. Wait a moment.":"Message not sent. Check your connection and try again.";gid("lce").hidden=false;setTimeout(function(){var q=gid("lce");if(q)q.hidden=true},4000);lcPaint()}).then(function(){LC.busy=false})}
+function lcType(){var n=Date.now();if(n-LC.lastTy<3000||!LC.has)return;LC.lastTy=n;fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:S.cid,action:"typing"})}).catch(function(){})}
+function lcInit(){if(PREVIEW||LC.el)return;lcLoad();var w=document.createElement("div");w.id="lcroot";
+w.innerHTML='<button class="lcfab" id="lcb" type="button" aria-label="Live chat" aria-controls="lcw" aria-expanded="false" onclick="lcToggle()">💬<span class="lcn" id="lcb-n" hidden>0</span></button>'
++'<div class="lcw" id="lcw" role="dialog" aria-label="Live support chat" hidden><div class="lch"><div><b>Live Support</b><div class="lcst"><i class="lcd" id="lcd"></i><span id="lcs">Offline</span></div></div><button type="button" class="lcx" aria-label="Close chat" onclick="lcToggle()">&times;</button></div>'
++'<div class="lco" id="lco" hidden>Admin offline, leave a message and we will reply here. Faster: <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">chat on WhatsApp</a></div>'
++'<div class="lcm" id="lcm" role="log" aria-live="polite"></div><div class="lce" id="lce" role="alert" hidden></div>'
++'<form class="lcf" onsubmit="lcSend();return false"><input id="lci" type="text" maxlength="500" autocomplete="off" placeholder="Type your message..." aria-label="Message" oninput="lcType()"><button type="submit">Send</button></form></div>';
+document.body.appendChild(w);LC.el=w;lcPaint();if(LC.has)lcPoll();
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&(LC.open||LC.has))lcPoll()})}
+load();ensureCid();parseOAuth();
+if(S.account&&(S.status==="pending"||S.status==="rejected"||S.status==="revoked"||S.status==="expired"))S.view="wait";else if(S.status==="approved"&&S.account)S.view="dash";
+try{var rv=sessionStorage.getItem("dpai_rv");sessionStorage.removeItem("dpai_rv");if(rv&&V[rv]&&rv!=="dash"&&!(rv==="pay"&&!plan())&&!(S.status==="approved"&&/^(wait|pay|plans|login)$/.test(rv)))S.view=rv}catch(e){}
+fxLoad();fxFill();render();lcInit();ibShow();stkProbe();promoRefresh();setInterval(promoRefresh,3e5);sync();gtLoad();fxFetch();setInterval(function(){fxFetch()},36e5);
+</script>
+</body>
+</html>
